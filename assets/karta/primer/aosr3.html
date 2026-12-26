@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>АКТ освидетельствования скрытых работ</title>
+    <style>
+    
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Calibri', 'Candara', 'Segoe', 'Segoe UI', 'Optima', 'Arial', sans-serif;
+            font-size: 10pt;
+            line-height: 1.15;
+            color: #000;
+            padding: 0;
+            margin: 0;
+            background: #fff;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+        .header-right {
+            text-align: right;
+            font-size: 8pt;
+            margin-bottom: 2mm;
+        }
+        .section {
+            margin-bottom: 1mm;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .section-title {
+            font-weight: bold;
+            font-size: 9pt;
+            margin-bottom: 0.5mm;
+        }
+        .section-content {
+            font-size: 9.5pt;
+            line-height: 1.1;
+        }
+        .field-label {
+            font-weight: bold;
+        }
+        .field-value {
+            margin-left: 2mm;
+        }
+        .formatted-line {
+            white-space: pre-wrap;
+            border-bottom: 1px solid #000;
+            padding-bottom: 0.2mm;
+            margin-bottom: 0.2mm;
+        }
+        .formatted-line:empty::before { content: '\00a0'; }
+        .formatted-hint {
+            font-size: 6pt;
+            font-style: italic;
+            color: #666;
+            margin-top: 0.1mm;
+            line-height: 1;
+        }
+        .act-header-wrapper {
+            page-break-inside: avoid;
+            break-inside: avoid;
+            margin-bottom: 0.5mm;
+        }
+        .act-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 11pt;
+            margin: 1mm 0 0.5mm 0;
+        }
+        .act-title-main {
+            text-transform: uppercase;
+        }
+        .act-title-subtitle {
+            text-transform: none;
+        }
+        .act-number-date {
+            text-align: left;
+            font-size: 10pt;
+            margin-bottom: 1mm;
+            display: flex;
+            justify-content: space-between;
+        }
+        .act-date-field {
+            display: inline-block;
+            text-align: center;
+            position: relative;
+        }
+        .act-date-value {
+            font-weight: bold;
+            font-style: italic;
+            border-bottom: 1px solid #000;
+            padding: 0 2mm;
+            min-width: 20mm;
+            display: inline-block;
+        }
+        .act-date-hint {
+            font-size: 6pt;
+            font-style: normal;
+            font-weight: normal;
+            text-align: center;
+            margin-top: 0.2mm;
+        }
+        .numbered-item {
+            margin-bottom: 1mm;
+            text-align: justify;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .numbered-item-number {
+            font-weight: bold;
+            font-size: 9.5pt;
+        }
+        .dates-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 5mm;
+            margin-top: 0.5mm;
+        }
+        .dates-label {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .dates-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2mm;
+        }
+        .signature-section {
+            margin-top: 1mm;
+            margin-bottom: 0.5mm;
+        }
+        .signature-block {
+            margin-bottom: 1mm;
+            min-height: 2mm;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .signature-title {
+            font-size: 9pt;
+            margin-bottom: 0.3mm;
+            text-align: justify;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            width: 75%;
+            line-height: 1;
+        }
+        .signature-content {
+            margin-bottom: 0.3mm;
+        }
+        .signature-fields-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.1mm;
+            gap: 5mm;
+        }
+        .signature-field-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .signature-field-wrapper-signature {
+            flex: 0.4;
+            display: flex;
+            flex-direction: column;
+        }
+        .signature-field-line {
+            border-bottom: 1px solid #000;
+            min-height: 4mm;
+            padding-bottom: 0.1mm;
+            font-weight: bold;
+            font-style: italic;
+            font-size: 9pt;
+            display: flex;
+            align-items: flex-end;
+        }
+        .signature-field-label {
+            font-size: 6pt;
+            font-style: italic;
+            margin-top: 0.05mm;
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2.5mm 0;
+        }
+        table td {
+            padding: 2mm;
+            border: 1px solid #000;
+            font-size: 10pt;
+            vertical-align: top;
+        }
+        .footer-note {
+            font-size: 10pt;
+            margin-top: 5mm;
+            font-style: italic;
+        }
+    </style>
+<meta name="viewport" content="width=device-width, initial-scale=1"><style>@media screen { html { background: #fff } body { max-width: 210mm; margin: 0 auto !important; padding: 8mm !important } body.wide { max-width: 297mm } }</style><style>@page { size: A4; margin: 10mm }</style></head>
+<body>
+    <div class="header-right">
+        Приказ Минстроя №344/пр от 16.05.2023<br>
+        приложение №3
+    </div>
+
+    <div class="section">
+        <div class="section-title">Объект капитального строительства</div>
+        <div class="section-content">
+            «Пример» (общественное здание), расположенный по адресу: г. Примерск, ул. Примерная, д. 9
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Застройщик, технический заказчик, лицо, ответственное за  эксплуатацию здания, сооружения, или региональный оператор</div>
+        <div class="section-content">
+            <div class="formatted-line">ООО «Пример-Застройщик», ОГРН: 0000000000000, ИНН: 0000000000, адрес: г. Примерск, ул. Образцовая, д. 10, тел.: +7 (000) 000-00-00</div><div class="formatted-hint">фамилия, имя, отчество (последнее - при наличии), адрес места жительства, ОРГНИП, ИНН индивидуального предпринимателя, полное и (или) сокращенное наименование, ОГРН, ИНН, адрес юридического лица в пределах его нахождения, телефон или факс</div><div class="formatted-line">Ассоциация «Пример-СРО», ОГРН: 0000000000000, ИНН: 0000000000, адрес: г. Примерск, ул. Образцовая, д. 1, № СРО-С-000-00000000</div><div class="formatted-hint">полное и (или) сокращенное наименование, ОГРН, ИНН саморегулируемой организации, членом которой является указанное юридическое лицо или индивидуальный предприниматель (за исключением случаев, когда членство в саморегулируемых организациях в области, строительства, реконструкции, капитального ремонта объектов капитального строительства не требуется)</div><div class="formatted-line">не предусмотрено</div><div class="formatted-hint">фамилия, имя, отчество (последнее - при наличии), паспортные данные, адрес места жительства, телефон или факс - для физических лиц, не являющихся индивидуальными предпринимателями</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Лицо, осуществляющее строительство, реконструкцию, капитальный ремонт:</div>
+        <div class="section-content">
+            <div class="formatted-line">ООО «Пример-Монтаж», ОГРН(ИП): 0000000000000, ИНН: 0000000000</div><div class="formatted-hint">(фамилия, имя, отчество (последнее - при наличии), адрес места жительства, ОРГНИП, ИНН индивидуального предпринимателя,</div><div class="formatted-line">Адрес: г. Примерск, ул. Монтажная, д. 5, Телефон: тел +7 (000) 000-00-00</div><div class="formatted-hint">полное и (или) сокращенное наименование, ОГРН, ИНН, адрес юридического лица в пределах его местонахождения, телефон или факс,</div><div class="formatted-line">Ассоциация «Пример-СРО», ОГРН: 0000000000000, ИНН: 0000000000, адрес: г. Примерск, ул. Образцовая, д. 1, № СРО-С-000-00000000</div><div class="formatted-hint">полное и (или) сокращенное наименование, ОГРН, ИНН саморегулируемой организации, членом которой является указанное юридическое лицо или индивидуальный предприниматель (за исключением случаев, когда членство в саморегулируемых организациях в области строительства, реконструкции, капитального ремонта объектов капитального строительства не требуется)</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Лицо, осуществляющее подготовку проектной документации:</div>
+        <div class="section-content">
+            <div class="formatted-line">ООО «Пример-Проект», ОГРН(ИП): 0000000000000, ИНН: 0000000000</div><div class="formatted-hint">(фамилия, имя, отчество (последнее - при наличии), адрес места жительства, ОРГНИП, ИНН индивидуального предпринимателя,</div><div class="formatted-line">Адрес: г. Примерск, ул. Проектная, д. 3, Телефон: тел +7 (000) 000-00-00</div><div class="formatted-hint">полное и (или) сокращенное наименование, ОГРН, ИНН, адрес юридического лица в пределах его места нахождения, телефон или факс,</div><div class="formatted-line">Ассоциация «Пример-Проектировщики», ОГРН: 0000000000000, ИНН: 0000000000, адрес: г. Примерск, ул. Образцовая, д. 2, № СРО-П-000-00000000</div><div class="formatted-hint">полное и (или) сокращенное наименование, ОГРН, ИНН саморегулируемой организации, членом которой является указанное юридическое лицо или индивидуальный предприниматель (за исключением случаев, когда членство в саморегулируемых организациях в области архитектурно-строительного проектирования не требуется)</div>
+        </div>
+    </div>
+
+    <div class="act-header-wrapper">
+    <div class="act-title">
+            <div class="act-title-main">АКТ</div>
+            <div class="act-title-subtitle">освидетельствования скрытых работ</div>
+    </div>
+
+    <div class="act-number-date">
+            <span>№ 3</span>
+            <span>
+                "25" "марта" 2026 г.<br>
+                <span class="act-date-hint">(дата составления акта)</span>
+            </span>
+        </div>
+    </div>
+
+  
+    <div class="section">
+        <div class="section-title">Представитель застройщика, технического заказчика, лица, ответственного за эксплуатацию здания, сооружения, или регионального оператора по вопросам строительного контроля.</div>
+        <div class="section-content">
+            <div class="formatted-line">инженер технического надзора, Иванов Иван Иванович, приказ № 1 от 12.01.2026</div><div class="formatted-hint">(должность (при наличии), фамилия, инициалы, идентификационный номер в национальном реестре специалистов в области строительства (за исключением случаев, когда членство в саморегулируемых организациях в области строительства, реконструкции, капитального ремонта объектов капитального строительства не требуется), реквизиты распорядительного документа, подтверждающего полномочия)</div><div class="formatted-line">ООО «Пример-Застройщик»</div><div class="formatted-hint">с указанием полного и (или) сокращенного наименования, ОГРН, ИНН, адреса юридического лица в пределах его места нахождения (в случае осуществления строительного контроля на основании договора с застройщиком или техническим заказчиком), фамилии, имени, отчества (последнее - при наличии), адреса места жительства, ОГРНИП, ИНН индивидуального предпринимателя (в случае осуществления строительного контроля на основании договора с застройщиком или техническим заказчиком)</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Представитель лица, осуществляющего строительство, реконструкцию, капитальный ремонт</div>
+        <div class="section-content">
+            <div class="formatted-line">производитель работ, Петров Пётр Петрович, приказ № 2 от 12.01.2026</div><div class="formatted-hint">(должность (при наличии), фамилия, инициалы, реквизиты распорядительного документа, подтверждающего полномочия)</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Представитель лица, осуществляющего строительство, реконструкцию, капитальный ремонт, по вопросам строительного контроля</div>
+        <div class="section-content">
+            <div class="formatted-line">инженер технического надзора, Иванов Иван Иванович, приказ № 1 от 12.01.2026</div><div class="formatted-hint">(должность (при наличии), фамилия, инициалы, идентификационный номер в национальном реестре специалистов в области строительства (за исключением случаев, когда членство в саморегулируемых организациях в области строительства, реконструкции, капитального ремонта объектов капитального строительства не требуется), реквизиты распоряительного документа, подтверждающего полномочия)</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Представитель лица, осуществляющего подготовку проектной документации (в случае привлечения застройщиком лица, осуществляющего подготовку проектной документации, для проверки соответствия выполняемых работ проектной документации согласно части 2 статьи 53 Градостроительного кодекса Российской Федерации)</div>
+        <div class="section-content">
+            <div class="formatted-line">главный инженер проекта, Сидоров Семён Семёнович, приказ № 3 от 12.01.2026, ООО «Пример-Проект»</div><div class="formatted-hint">(должность (при наличии), фамилия, инициалы, реквизиты распорядительного документа, подтверждающего полномочия, с указанием полного и (или) сокращенного наименования, ОГРН, ИНН, адреса юридического лица в пределах его места нахождения, фамилии, имени, отчества (последнее - при наличии), адреса места жительства, ОРГНИП, ИНН индивиуального предпринимателя)</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Представитель лица, выполнившего работы, подлежащие освидетельствованию:</div>
+        <div class="section-content">
+            <div class="formatted-line">не предусмотрено</div><div class="formatted-hint">(должность (при наличии), фамилия, инициалы, реквизиты распорядительного документа, подтверждающего полномочия, с указанием полного и (или) сокращенного наименования, ОГРН, ИНН, адреса юридического лица в пределах его места нахождения,</div><div class="formatted-line">не предусмотрено</div><div class="formatted-hint">фамилии, имени, отчества (последнее - при наличии), адреса места жительства, ОРГНИП, ИНН индивидуального предпринимателя)</div>
+        </div>
+    </div>
+
+    <div class="section">
+        
+        <div class="section-title">произвели осмотр работ, выполненных</div>
+        <div class="section-content">
+            <div class="formatted-line">ООО «Пример-Монтаж»</div><div class="formatted-hint">(полное и (или) сокращенное наименование или фамилия, имя, отчество (последнее - при наличии) лица, выполнившего работы, подлежащие освидетельствованию)</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">и составили настоящий акт о нижеследующем:</div>
+    </div>
+
+    <div class="section-content">
+        <div class="numbered-item">
+            <span class="numbered-item-number">1. К освидетельствованию предъявлены следующие работы:</span><br>
+            <div class="formatted-line">Устройство штроб и установка подрозетников до отделки стен</div><div class="formatted-hint">(наименование скрытых работ)</div>
+        </div>
+
+        <div class="numbered-item">
+            <span class="numbered-item-number">2. Работы выполнены по проектной документации:</span><br>
+            <div class="formatted-line">Шифр комплекта рабочей документации ПР-01-ЭОМ, лист 5. ООО «Пример-Проект»</div><div class="formatted-hint">(номер, другие реквизиты чертежа, наименование проектной и/или рабочей документации, сведения о лицах, осуществляющих подготовку раздела проектной и/или рабочей документации)</div>
+        </div>
+
+        <div class="numbered-item">
+            <span class="numbered-item-number">3. При выполнении работ применены:</span><br>
+            <div class="formatted-line">Коробки установочные (подрозетники), смесь гипсовая монтажная</div><div class="formatted-hint">(наименования строительных материалов (изделий), реквизиты сертификатов и (или) других документов, подтверждающих их качество и безопасность, в случае если необходимо указывать более 5 документов, указывается ссылка на их реестр, который является неотъемлемой частью акта)</div>
+        </div>
+
+        <div class="numbered-item">
+            <span class="numbered-item-number">4. Предъявлены документы, подтверждающие соответствие работ предъявляемым к ним требованиям:</span><br>
+            <div class="formatted-line">Исполнительная схема ИС-1, паспорта качества на применённые материалы</div><div class="formatted-hint">(исполнительные схемы и чертежи, результаты экспертиз, обследований, лабораторных и иных испытаний выполненных работ, проведенных в процессе строительного контроля)</div>
+        </div>
+
+        <div class="numbered-item">
+            <div class="dates-container">
+                <span class="numbered-item-number dates-label">5. Даты:</span>
+                <div class="dates-content">
+                    <div>начала работ: "19" "марта" 2026 г.</div>
+            <div>окончания работ: "25" "марта" 2026 г.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="numbered-item">
+            <span class="numbered-item-number">6. Работы выполнены в соответствии с</span><br>
+            <div class="formatted-line">СП 76.13330.2016 «Электротехнические устройства», ПУЭ, рабочая документация ПР-01-ЭОМ</div><div class="formatted-hint">(наименования и структурные единицы технических регламентов, иных нормативных правовых актов, разделы проектной и (или) рабочей документации)</div>
+        </div>
+
+        <div class="numbered-item">
+            <span class="numbered-item-number">7. Разрешается производство последующих работ</span><br>
+            <div class="formatted-line">Отделка стен</div><div class="formatted-hint">(наименование работ, строительных конструкций, участков сетей инженерно-технического обеспечения)</div>
+        </div>
+
+        <div class="numbered-item">
+            <div class="additional-info-title">Дополнительные сведения</div>
+            <div class="formatted-line">Акт составлен в 5 экземплярах (в случае заполнения акта на бумажном носителе).</div><div class="formatted-line">Приложения: 1. Коробки установочные (подрозетники), смесь гипсовая монтажная
+2. Исполнительная схема ИС-1, паспорта качества на применённые материалы</div><div class="formatted-hint">(исполнительные схемы и чертежи, результаты экспертиз, обследований, лабораторных и иных испытаний)</div>
+        </div>
+    </div>
+
+    <div class="signature-section">
+        <div class="signature-block">
+            <div class="signature-title">
+                Представитель застройщика, технического заказчика, лица, ответственного за эксплуатацию здания, сооружения, или регионального оператора по вопросам строительного контроля
+            </div>
+            <div class="signature-fields-row">
+                <div class="signature-field-wrapper">
+                    <div class="signature-field-line">Иванов Иван Иванович</div>
+                    <div class="signature-field-label">(фамилия, инициалы)</div>
+                </div>
+                <div class="signature-field-wrapper-signature">
+                    <div class="signature-field-line"></div>
+                    <div class="signature-field-label">(подпись)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="signature-block">
+            <div class="signature-title">
+                Представитель лица, осуществляющего строительство, реконструкцию, капитальный ремонт
+            </div>
+            <div class="signature-fields-row">
+                <div class="signature-field-wrapper">
+                    <div class="signature-field-line">Петров Пётр Петрович</div>
+                    <div class="signature-field-label">(фамилия, инициалы)</div>
+                </div>
+                <div class="signature-field-wrapper-signature">
+                    <div class="signature-field-line"></div>
+                    <div class="signature-field-label">(подпись)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="signature-block">
+            <div class="signature-title">
+                Представитель лица, осуществляющего строительство, реконструкцию, капитальный ремонт, по вопросам строительного контроля
+            </div>
+            <div class="signature-fields-row">
+                <div class="signature-field-wrapper">
+                    <div class="signature-field-line">Иванов Иван Иванович</div>
+                    <div class="signature-field-label">(фамилия, инициалы)</div>
+                </div>
+                <div class="signature-field-wrapper-signature">
+                    <div class="signature-field-line"></div>
+                    <div class="signature-field-label">(подпись)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="signature-block">
+            <div class="signature-title">
+                Представитель лица, осуществляющего подготовку проектной документации (в случае привлечения застройщиком лица, осуществляющего подготовку проектной документации, для проверки соответствия выполняемых работ проектной документации согласно части 2 статьи 53 Градостроительного кодекса Российской Федерации)
+            </div>
+            <div class="signature-fields-row">
+                <div class="signature-field-wrapper">
+                    <div class="signature-field-line">Сидоров Семён Семёнович</div>
+                    <div class="signature-field-label">(фамилия, инициалы)</div>
+                </div>
+                <div class="signature-field-wrapper-signature">
+                    <div class="signature-field-line"></div>
+                    <div class="signature-field-label">(подпись)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="signature-block">
+            <div class="signature-title">
+                Представитель лица, выполнившего работы, подлежащие освидетельствованию:
+            </div>
+            <div class="signature-fields-row">
+                <div class="signature-field-wrapper">
+                    <div class="signature-field-line"></div>
+                    <div class="signature-field-label">(фамилия, инициалы)</div>
+                </div>
+                <div class="signature-field-wrapper-signature">
+                    <div class="signature-field-line"></div>
+                    <div class="signature-field-label">(подпись)</div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</body>
+</html>

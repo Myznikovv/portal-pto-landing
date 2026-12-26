@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Карта объектов — демонстрация | Портал ПТО</title>
-<meta name="description" content="Демонстрация: объекты на карте и комплект исполнительной документации по каждому. Данные вымышленные.">
+<title>Карта объектов | Портал ПТО</title>
+<meta name="description" content="Объекты на карте и комплекты исполнительной документации по каждому.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#1e2029">
@@ -27,20 +27,37 @@
 <main class="map-app">
   <section class="map-stage" aria-label="Карта объектов">
     <div id="map"></div>
-    <p class="map-demo">Демонстрация. Объекты и документы вымышлены.</p>
-    <div class="map-views"><button type="button" class="btn btn-ghost" id="moscow">Москва и область</button><button type="button" class="btn btn-ghost" id="russia">Вся Россия</button></div>
+    <div class="map-views" role="group" aria-label="Масштаб карты">
+      <button type="button" class="chip" id="moscow" aria-pressed="true">Москва и область</button>
+      <button type="button" class="chip" id="russia" aria-pressed="false">Вся Россия</button>
+    </div>
   </section>
-  <aside class="map-panel" id="panel" aria-live="polite"></aside>
+  <aside class="map-panel">
+    <header class="map-top">
+      <h1>Карта объектов</h1>
+      <p class="map-total" id="total"></p>
+      <div class="map-bar" aria-hidden="true"><i id="bar"></i></div>
+    </header>
+    <div class="map-body" id="panel" aria-live="polite"></div>
+  </aside>
 </main>
 
-<dialog class="map-dialog" id="viewer" aria-label="Образец документа">
-  <div class="map-dialog-actions">
-    <button type="button" class="btn btn-cta" id="print">Распечатать или сохранить в PDF</button>
-    <button type="button" class="btn btn-ghost" id="close">Закрыть</button>
+<dialog class="map-dialog" id="viewer" aria-label="Документ">
+  <div class="viewer-head">
+    <p class="viewer-title" id="viewer-title"></p>
+    <div class="viewer-nav">
+      <button type="button" class="chip" id="prev" aria-label="Предыдущий лист">‹</button>
+      <span class="mono" id="viewer-count"></span>
+      <button type="button" class="chip" id="next" aria-label="Следующий лист">›</button>
+    </div>
+    <button type="button" class="chip" id="close">Закрыть</button>
   </div>
-  <div id="viewer-body"></div>
+  <div class="viewer-sheet" id="viewer-body"></div>
+  <div class="viewer-foot">
+    <button type="button" class="btn btn-ghost" id="print">Распечатать лист</button>
+    <a class="btn btn-cta" id="get" download>Скачать PDF</a>
+  </div>
 </dialog>
-<div id="print-root"></div>
 <script src="../map.js"></script>
 </body>
 </html>
