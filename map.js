@@ -12,7 +12,7 @@ const OBJECTS = [
 ]
 // Ключ Яндекс Карт (developer.tech.yandex.ru, «JavaScript API и HTTP Геокодер»), ограничить доменом сайта.
 // Без ключа карта грузится только при локальном просмотре (localhost): на сайте ключ обязателен.
-const YANDEX_KEY = ''
+const YANDEX_KEY = '5ddaa86c-1514-48c4-a40c-d870d96f2d33'
 // Виды карты: [центр, масштаб]
 const MOSCOW = [[55.70, 37.60], 9], RUSSIA = [[61, 80], 3]
 const STORE = 'pto-map-objects'
@@ -20,17 +20,18 @@ const own = (() => { try { return JSON.parse(localStorage.getItem(STORE)) ?? [] 
 const all = () => [...OBJECTS, ...own]
 const esc = text => String(text).replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`)
 
+// pages — сколько листов в документе, wide — альбомный. Картинки листов: assets/karta/<папка>/pages/
 const DOCS = [
-  { id: 'registry', group: 'Реестр', name: 'Реестр исполнительной документации' },
-  { id: 'aosr1', group: 'Акты скрытых работ', name: 'АОСР № 1. Крепление кабельных лотков' },
-  { id: 'aosr2', group: 'Акты скрытых работ', name: 'АОСР № 2. Кабель за подвесным потолком' },
-  { id: 'aosr3', group: 'Акты скрытых работ', name: 'АОСР № 3. Штробы и подрозетники' },
-  { id: 'scheme', group: 'Схемы', name: 'Исполнительная схема этажа' },
-  { id: 'cable', group: 'Материалы', name: 'Сведения о качестве кабеля' },
-  { id: 'tray', group: 'Материалы', name: 'Сведения о качестве лотка' },
-  { id: 'input', group: 'Журналы и протоколы', name: 'Журнал входного контроля' },
-  { id: 'insulation', group: 'Журналы и протоколы', name: 'Протокол измерения сопротивления изоляции' },
-  { id: 'journal', group: 'Журналы и протоколы', name: 'Общий журнал работ' }
+  { id: 'registry', group: 'Реестр', name: 'Реестр исполнительной документации', short: 'Реестр', pages: 1 },
+  { id: 'aosr1', group: 'Акты скрытых работ', name: 'АОСР № 1. Крепление кабельных лотков', short: 'АОСР № 1. Лотки', pages: 2 },
+  { id: 'aosr2', group: 'Акты скрытых работ', name: 'АОСР № 2. Кабель за подвесным потолком', short: 'АОСР № 2. Кабель', pages: 2 },
+  { id: 'aosr3', group: 'Акты скрытых работ', name: 'АОСР № 3. Штробы и подрозетники', short: 'АОСР № 3. Штробы', pages: 2 },
+  { id: 'scheme', group: 'Схемы', name: 'Исполнительная схема этажа', short: 'Схема этажа', pages: 1, wide: true },
+  { id: 'cable', group: 'Материалы', name: 'Сведения о качестве кабеля', short: 'Паспорт кабеля', pages: 1 },
+  { id: 'tray', group: 'Материалы', name: 'Сведения о качестве лотка', short: 'Паспорт лотка', pages: 1 },
+  { id: 'input', group: 'Журналы и протоколы', name: 'Журнал входного контроля', short: 'Входной контроль', pages: 1, wide: true },
+  { id: 'insulation', group: 'Журналы и протоколы', name: 'Протокол измерения сопротивления изоляции', short: 'Протокол изоляции', pages: 1 },
+  { id: 'journal', group: 'Журналы и протоколы', name: 'Общий журнал работ', short: 'Журнал работ', pages: 7 }
 ]
 
 const $ = selector => document.querySelector(selector)
@@ -43,13 +44,16 @@ const state = object => object.ready === 'all' ? { key: 'ready', word: 'Комп
 const folder = object => OBJECTS.includes(object) ? object.id : 'primer'
 const pdf = (object, doc) => `../assets/karta/${folder(object)}/${doc?.id ?? 'komplekt'}.pdf`
 const sheet = (object, doc) => `../assets/karta/${folder(object)}/${doc.id}.html`
+const image = (object, doc, number) => `../assets/karta/${folder(object)}/pages/${doc.id}${number ? '-' + number : ''}.jpg`
+const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many
+const leaves = n => `${n} ${plural(n, 'лист', 'листа', 'листов')}`
 const saveAs = (object, doc) => esc(`${object.name}. ${doc ? doc.name.replace(/\.$/, '') : 'Комплект документов'}.pdf`)
 
 // ── Карта ──
-const panel = $('#panel'), viewer = $('#viewer'), stage = $('#map')
+const panel = $('#panel'), desk = $('#desk'), side = $('#desk-side'), main = $('#desk-main'), stage = $('#map')
 const wide = matchMedia('(min-width: 861px)')
 let map = null, PinLayout = null
-let selected = null, placing = false, draft = null, filter = 'all', page = 0
+let selected = null, placing = false, draft = null, filter = 'all', reading = -1, zoom = 1, shown = ''
 const pins = new Map()
 
 const pinData = object => ({ name: object.name, count: readyCount(object), part: readyCount(object) / DOCS.length,
@@ -58,7 +62,7 @@ const pinData = object => ({ name: object.name, count: readyCount(object), part:
 function addPin(object) {
   if (!map) return
   const pin = new ymaps.Placemark(object.at, pinData(object), { iconLayout: PinLayout, iconShape: { type: 'Circle', coordinates: [0, 0], radius: 22 } })
-  pin.events.add('click', () => select(object.id))
+  pin.events.add('click', () => go(object.id))
   map.geoObjects.add(pin)
   pins.set(object.id, pin)
 }
@@ -84,7 +88,7 @@ function startMap() {
   map.events.add('click', event => { if (!placing) return; draft = event.get('coords'); setPlacing(false); render() })
   map.events.add('boundschange', () => stage.classList.toggle('is-far', map.getZoom() < 8))
   all().forEach(addPin)
-  show(selected ? [selected.at, 12] : MOSCOW)
+  show(MOSCOW)
   render()
 }
 const noMap = () => { stage.innerHTML = '<p class="map-off">Карта не загрузилась. Объекты и документы доступны в панели.</p>' }
@@ -107,40 +111,86 @@ function render() {
       <button class="btn btn-cta">Сохранить объект</button><button type="button" class="btn btn-ghost" data-cancel>Отмена</button></form>`
     return panel.querySelector('input').focus()
   }
-  if (!selected) {
-    panel.innerHTML = `<div class="filters" role="group" aria-label="Статус комплекта">${FILTERS.map(([key, word]) =>
-      `<button type="button" class="chip" data-filter="${key}" aria-pressed="${filter === key}">${word} <b>${key === 'all' ? objects.length : objects.filter(object => state(object).key === key).length}</b></button>`).join('')}</div>
-      <ul class="items">${objects.filter(matches).map(object => `<li class="is-${state(object).key}"><button type="button" class="item" data-open="${object.id}">
-        <strong>${esc(object.name)}</strong><span class="count">${readyCount(object)}/${DOCS.length}</span>
-        <small>${esc(object.place)}</small><span></span>${sheets(object)}</button></li>`).join('')}</ul>
-      ${map ? `<button type="button" class="btn btn-ghost wide" ${placing ? 'data-cancel>Щёлкните по карте или отмените' : 'data-place>Поставить объект на карту'}</button>` : ''}`
-    return
-  }
-  const groups = [...new Set(DOCS.map(doc => doc.group))], ready = selected.ready === 'all'
-  panel.innerHTML = `<div class="is-${state(selected).key}"><button type="button" class="chip back" data-back>‹ Все объекты</button>
-    <div class="obj-head ${ready ? 'has-stamp' : ''}"><h2>${esc(selected.name)}</h2><p>${selected.place ? esc(selected.place) + '. ' : ''}Электромонтажные работы</p>
-    ${ready ? '<span class="stamp">Комплект<br>готов</span>' : ''}</div>
-    ${sheets(selected, 'sheets-big')}
-    <p class="obj-state"><span>${state(selected).word}</span><span class="mono">${readyCount(selected)} из ${DOCS.length}</span></p>
-    ${readyCount(selected) ? `<a class="btn btn-cta wide" href="${pdf(selected)}" download="${saveAs(selected)}">Скачать комплект, PDF</a>` : ''}
-    ${groups.map(group => `<h3 class="group">${group}</h3>${DOCS.map((doc, index) => doc.group !== group ? ''
-      : index >= readyCount(selected) ? `<button type="button" class="file" disabled>${doc.name}</button>`
-        : `<div class="file-row"><button type="button" class="file" data-page="${index}">${doc.name}</button>
-          <a class="file-get" href="${pdf(selected, doc)}" download="${saveAs(selected, doc)}" aria-label="Скачать: ${doc.name}">↓</a></div>`).join('')}`).join('')}
-    ${own.includes(selected) ? '<button type="button" class="btn btn-ghost wide" data-remove>Убрать объект с карты</button>' : ''}</div>`
+  panel.innerHTML = `<div class="filters" role="group" aria-label="Статус комплекта">${FILTERS.map(([key, word]) =>
+    `<button type="button" class="chip" data-filter="${key}" aria-pressed="${filter === key}">${word} <b>${key === 'all' ? objects.length : objects.filter(object => state(object).key === key).length}</b></button>`).join('')}</div>
+    <ul class="items">${objects.filter(matches).map(object => `<li class="is-${state(object).key}"><button type="button" class="item" data-open="${object.id}">
+      <strong>${esc(object.name)}</strong><span class="count">${readyCount(object)}/${DOCS.length}</span>
+      <small>${esc(object.place)}</small><span></span>${sheets(object)}</button></li>`).join('')}</ul>
+    ${map ? `<button type="button" class="btn btn-ghost wide" ${placing ? 'data-cancel>Щёлкните по карте или отмените' : 'data-place>Поставить объект на карту'}</button>` : ''}`
 }
-function select(id) {
-  selected = all().find(object => object.id === id) ?? null
+
+// ── Комплект объекта: стол с листами и чтение. Адрес #объект и #объект/документ, чтобы работала кнопка «Назад» ──
+function go(hash) {
+  history.pushState(null, '', hash ? `#${hash}` : location.pathname + location.search)
+  route()
+}
+function route() {
+  const [id, docId] = location.hash.slice(1).split('/')
+  const object = all().find(item => item.id === id) ?? null
+  selected = object
   draft = null
   setPlacing(false)
   render()
-  panel.scrollTop = 0
-  if (!selected) return
-  show([selected.at, Math.max(map?.getZoom() ?? 12, 12)])
-  if (!wide.matches) document.querySelector('.map-panel').scrollIntoView()
+  if (!object) { shown = ''; if (desk.open) desk.close(); return }
+  const index = DOCS.findIndex(doc => doc.id === docId)
+  reading = index >= 0 && index < readyCount(object) ? index : -1
+  const fresh = shown !== object.id
+  shown = object.id
+  desk.classList.toggle('is-reading', reading >= 0)
+  renderSide()
+  if (reading < 0) renderTable(fresh)
+  else renderReader()
+  if (!desk.open) desk.showModal()
+  desk.scrollTop = main.scrollTop = 0
+  main.focus({ preventScroll: true })
+}
+function renderSide() {
+  const count = readyCount(selected), ready = selected.ready === 'all'
+  side.className = `desk-side is-${state(selected).key}`
+  side.innerHTML = `<button type="button" class="chip on-dark" data-go="">‹ К карте</button>
+    <div class="desk-name"><h2 id="desk-title">${esc(selected.name)}</h2><p>${selected.place ? esc(selected.place) + '. ' : ''}Электромонтажные работы</p>
+      ${ready ? '<span class="stamp">Комплект<br>готов</span>' : ''}</div>
+    <p class="desk-count"><b>${count}</b> из ${DOCS.length} <span>${state(selected).word}</span></p>
+    ${sheets(selected, 'sheets-desk')}
+    ${count ? `<a class="btn btn-cta wide" href="${pdf(selected)}" download="${saveAs(selected)}">Скачать комплект, PDF</a>` : ''}
+    <nav class="contents" aria-label="Документы комплекта">
+      <button type="button" data-go="${selected.id}" ${reading < 0 ? 'aria-current="page"' : ''}>Все листы</button>
+      ${DOCS.map((doc, index) => `<button type="button" data-go="${selected.id}/${doc.id}" ${index >= count ? 'disabled' : ''} ${index === reading ? 'aria-current="page"' : ''}>${doc.short}</button>`).join('')}
+    </nav>
+    ${own.includes(selected) ? '<button type="button" class="chip on-dark" data-remove>Убрать объект с карты</button>' : ''}`
+}
+function renderTable(deal) {
+  const count = readyCount(selected), groups = [...new Set(DOCS.map(doc => doc.group))]
+  let order = 0
+  main.className = `desk-main is-table ${deal ? 'is-dealing' : ''}`
+  main.innerHTML = groups.map(group => `<section class="shelf"><h3>${group}</h3><ul>${DOCS.map((doc, index) => doc.group !== group ? '' : index >= count
+    ? `<li class="paper is-missing" style="--n:${order++}"><span class="paper-face ${doc.wide ? 'is-wide' : ''}">Ещё не оформлен</span><strong>${doc.name}</strong></li>`
+    : `<li class="paper" style="--n:${order++}">
+        <button type="button" class="paper-open" data-go="${selected.id}/${doc.id}">
+          <span class="paper-face ${doc.wide ? 'is-wide' : ''} ${doc.pages > 1 ? 'is-stack' : ''}"><img src="${image(selected, doc)}" alt="" loading="lazy"></span>
+          <strong>${doc.name}</strong><small>${leaves(doc.pages)}</small></button>
+        <a class="paper-get" href="${pdf(selected, doc)}" download="${saveAs(selected, doc)}" aria-label="Скачать PDF: ${doc.name}" title="Скачать PDF">↓</a></li>`).join('')}</ul></section>`).join('')
+}
+function renderReader() {
+  const doc = DOCS[reading], count = readyCount(selected)
+  main.className = 'desk-main is-reader'
+  main.innerHTML = `<header class="reader-bar">
+      <button type="button" class="chip" data-go="${selected.id}">‹ Все листы</button>
+      <p><strong>${doc.name}</strong><small>${leaves(doc.pages)}</small></p>
+      <div class="reader-tools">
+        <button type="button" class="chip" data-zoom="-1" aria-label="Мельче" ${zoom === 0 ? 'disabled' : ''}>−</button>
+        <button type="button" class="chip" data-zoom="1" aria-label="Крупнее" ${zoom === 2 ? 'disabled' : ''}>+</button>
+        <button type="button" class="chip" data-print>Распечатать</button>
+        <a class="btn btn-cta" href="${pdf(selected, doc)}" download="${saveAs(selected, doc)}">Скачать PDF</a>
+      </div></header>
+    <div class="pages zoom-${zoom} ${doc.wide ? 'is-wide' : ''}">${Array.from({ length: doc.pages }, (_, n) =>
+      `<figure><img src="${image(selected, doc, n + 1)}" alt="${doc.name}, лист ${n + 1}" ${n ? 'loading="lazy"' : ''}><figcaption>${n + 1} из ${doc.pages}</figcaption></figure>`).join('')}</div>
+    <div class="reader-next">
+      ${reading > 0 ? `<button type="button" class="chip" data-go="${selected.id}/${DOCS[reading - 1].id}">‹ ${DOCS[reading - 1].short}</button>` : '<span></span>'}
+      ${reading < count - 1 ? `<button type="button" class="chip" data-go="${selected.id}/${DOCS[reading + 1].id}">${DOCS[reading + 1].short} ›</button>` : ''}
+    </div>`
 }
 function view(button, place) {
-  select(null)
   filter = 'all'
   render()
   show(place)
@@ -148,33 +198,14 @@ function view(button, place) {
 }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(own)) } catch { /* без хранилища метка живёт до перезагрузки */ } }
 
-// ── Просмотр комплекта ──
-function openPage(index) {
-  page = index
-  const doc = DOCS[page]
-  $('#viewer-title').textContent = `${selected.name}. ${doc.name}`
-  $('#viewer-count').textContent = `${page + 1} из ${readyCount(selected)}`
-  $('#viewer-body').innerHTML = `<iframe id="sheet" src="${sheet(selected, doc)}" title="${doc.name}"></iframe>`
-  $('#get').href = pdf(selected, doc)
-  $('#get').setAttribute('download', `${selected.name}. ${doc.name.replace(/\.$/, '')}.pdf`)
-  $('#prev').disabled = page === 0
-  $('#next').disabled = page >= readyCount(selected) - 1
-  if (!viewer.open) viewer.showModal()
-}
-
 panel.addEventListener('click', event => {
   const button = event.target.closest('button')
   if (!button) return
   const data = button.dataset
-  if (data.open) select(data.open)
-  else if (data.page) openPage(Number(data.page))
+  if (data.open) go(data.open)
   else if (data.filter) { filter = data.filter; render() }
-  else if ('back' in data || 'cancel' in data) select(null)
+  else if ('cancel' in data) { draft = null; setPlacing(false); render() }
   else if ('place' in data) { setPlacing(true); render(); if (!wide.matches) stage.scrollIntoView() }
-  else if ('remove' in data) {
-    map?.geoObjects.remove(pins.get(selected.id)); pins.delete(selected.id)
-    own.splice(own.indexOf(selected), 1); save(); select(null)
-  }
 })
 panel.addEventListener('submit', event => {
   event.preventDefault()
@@ -182,18 +213,33 @@ panel.addEventListener('submit', event => {
   if (!name) return
   const ready = form.get('ready')
   const object = { id: 'own' + Date.now(), name, place: String(form.get('place')).trim(), at: draft, ready: ready === 'all' ? 'all' : Number(ready) }
-  own.push(object); save(); addPin(object); select(object.id)
+  own.push(object); save(); addPin(object); go(object.id)
 })
+desk.addEventListener('click', event => {
+  const button = event.target.closest('button')
+  if (!button) return
+  const data = button.dataset
+  if ('go' in data) go(data.go)
+  else if (data.zoom) { zoom = Math.min(2, Math.max(0, zoom + Number(data.zoom))); renderReader() }
+  else if ('print' in data) {
+    const printer = $('#printer')
+    printer.onload = () => printer.contentWindow.print()
+    printer.src = sheet(selected, DOCS[reading])
+  } else if ('remove' in data) {
+    map?.geoObjects.remove(pins.get(selected.id)); pins.delete(selected.id)
+    own.splice(own.indexOf(selected), 1); save(); go('')
+  }
+})
+// Esc: из документа — к листам, от листов — к карте
+desk.addEventListener('cancel', event => { event.preventDefault(); go(reading < 0 ? '' : selected.id) })
+desk.addEventListener('close', () => { if (selected) go('') })
+desk.addEventListener('keydown', event => {
+  if (reading < 0 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+  const next = reading + (event.key === 'ArrowLeft' ? -1 : 1)
+  if (next >= 0 && next < readyCount(selected)) go(`${selected.id}/${DOCS[next].id}`)
+})
+addEventListener('popstate', route)
 $('#moscow').addEventListener('click', event => view(event.currentTarget, MOSCOW))
 $('#russia').addEventListener('click', event => view(event.currentTarget, RUSSIA))
-$('#prev').addEventListener('click', () => openPage(page - 1))
-$('#next').addEventListener('click', () => openPage(page + 1))
-$('#close').addEventListener('click', () => viewer.close())
-viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close() })
-viewer.addEventListener('keydown', event => {
-  if (event.key === 'ArrowLeft' && page > 0) openPage(page - 1)
-  if (event.key === 'ArrowRight' && page < readyCount(selected) - 1) openPage(page + 1)
-})
-$('#print').addEventListener('click', () => $('#sheet').contentWindow.print())
-render()
+route()
 loadYandex().then(startMap).catch(noMap)
