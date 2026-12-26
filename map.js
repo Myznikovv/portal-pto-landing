@@ -13,6 +13,9 @@ const OBJECTS = [
 ]
 // Виды карты: [центр, масштаб]
 const MOSCOW = [[55.68, 37.62], 9], RUSSIA = [[60, 75], 3]
+// Ключ Яндекс Карт (developer.tech.yandex.ru, «JavaScript API и HTTP Геокодер»), ограничить доменом сайта.
+// Без ключа показывается виджет Яндекс Карт: объекты выбираются в списке, свои метки ставить нельзя.
+const YANDEX_KEY = ''
 const STORE = 'pto-map-objects'
 const own = (() => { try { return JSON.parse(localStorage.getItem(STORE)) ?? [] } catch { return [] } })()
 const all = () => [...OBJECTS, ...own]
@@ -77,33 +80,51 @@ const sheetHtml = (object, doc) => `<article class="doc">${BODY[doc.id](object)}
 const panel = $('#panel')
 const viewer = $('#viewer')
 let selected = null, placing = false, draft = null
-const map = window.L ? L.map('map', { zoomSnap: 0.5 }) : null
+let map = null
 const pins = new Map()
 
-if (map) {
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map)
-  map.on('click', event => { if (!placing) return; draft = [event.latlng.lat, event.latlng.lng]; setPlacing(false); render() })
-} else $('#map').innerHTML = '<p class="map-off">Карта не загрузилась: нет соединения. Объекты доступны в списке.</p>'
+// Цвета меток: виджет понимает свои коды, JS API — свои названия пресетов
+const COLORS = { ready: ['dgn', 'darkGreen'], progress: ['or', 'darkOrange'], none: ['gr', 'gray'] }
+const preset = (object, active) => `islands#${active ? 'blue' : COLORS[state(object).key][1]}DotIconWithCaption`
+function widget([lat, lon], zoom) {
+  const points = all().map(object => `${object.at[1]},${object.at[0]},pm2${COLORS[state(object).key][0]}m`).join('~')
+  const src = `https://yandex.ru/map-widget/v1/?ll=${lon}%2C${lat}&z=${zoom}&pt=${points}`
+  $('#map').innerHTML = `<iframe title="Яндекс Карты: объекты" src="${src}" allowfullscreen></iframe>`
+}
+const show = ([center, zoom]) => map ? map.setCenter(center, zoom, { duration: 300 }) : widget(center, zoom)
 
-const icon = object => L.divIcon({
-  className: `pin is-${state(object).key}`, iconSize: [32, 42], iconAnchor: [8, 38], tooltipAnchor: [20, -22],
-  html: '<svg viewBox="0 0 32 42" aria-hidden="true"><path class="pole" d="M8 38V4"/><path class="flag" d="M9 4H31L25 11.5 31 19H9Z"/><circle class="foot" cx="8" cy="38" r="4"/></svg>'
-})
 function addPin(object) {
   if (!map) return
-  const pin = L.marker(object.at, { icon: icon(object), title: `${object.name}. ${state(object).word}`, riseOnHover: true })
-    .bindTooltip(esc(object.name), { permanent: true, direction: 'right', className: 'pin-name' })
-    .on('click', () => select(object.id)).addTo(map)
+  const pin = new ymaps.Placemark(object.at, { iconCaption: esc(object.name), hintContent: esc(`${object.name}. ${state(object).word}`) }, { preset: preset(object) })
+  pin.events.add('click', () => select(object.id))
+  map.geoObjects.add(pin)
   pins.set(object.id, pin)
 }
-const show = ([center, zoom]) => map?.setView(center, zoom)
-function setPlacing(value) { placing = value; $('#map').classList.toggle('is-placing', value) }
+function setPlacing(value) { placing = value; $('#map').classList.toggle('is-placing', value); map?.cursors.push(value ? 'crosshair' : 'grab') }
+
+const loadYandex = () => new Promise((resolve, reject) => {
+  if (window.ymaps) return ymaps.ready(resolve)
+  if (!YANDEX_KEY) return reject()
+  const script = document.createElement('script')
+  script.src = `https://api-maps.yandex.ru/2.1/?apikey=${YANDEX_KEY}&lang=ru_RU`
+  script.onload = () => ymaps.ready(resolve)
+  script.onerror = reject
+  document.head.append(script)
+})
+function startMap() {
+  $('#map').innerHTML = ''
+  map = new ymaps.Map('map', { center: MOSCOW[0], zoom: MOSCOW[1], controls: ['zoomControl'] })
+  map.events.add('click', event => { if (!placing) return; draft = event.get('coords'); setPlacing(false); render() })
+  all().forEach(addPin)
+  if (selected) show([selected.at, 13])
+  render()
+}
 
 // ── Панель ──
 const row = (attribute, label, badge = '', extra = '') => `<li><button type="button" class="map-row" ${attribute} ${extra}><span>${label}</span>${badge}</button></li>`
 const badge = object => `<span class="badge ${state(object).badge}">${state(object).word}</span>`
 function render() {
-  pins.forEach((pin, id) => pin.getElement()?.classList.toggle('is-selected', id === selected?.id))
+  pins.forEach((pin, id) => pin.options.set('preset', preset(all().find(object => object.id === id), id === selected?.id)))
   if (draft) {
     panel.innerHTML = `<h1>Новый объект</h1><form class="map-form" id="add">
       <label>Название<input name="name" required maxlength="60" autocomplete="off"></label>
@@ -114,7 +135,7 @@ function render() {
   }
   if (!selected) {
     const done = all().filter(object => object.ready === 'all').length
-    panel.innerHTML = `<h1>Карта объектов</h1><p>${placing ? 'Щёлкните по месту на карте, где стоит объект.' : 'Выберите метку на карте или объект в списке, чтобы открыть документы.'}</p>
+    panel.innerHTML = `<h1>Карта объектов</h1><p>${placing ? 'Щёлкните по месту на карте, где стоит объект.' : map ? 'Выберите метку на карте или объект в списке, чтобы открыть документы.' : 'Выберите объект в списке, чтобы открыть документы.'}</p>
       <p class="map-sum">Объектов: ${all().length}. Комплект готов: ${done}.</p>
       <ul class="map-list">${all().map(object => row(`data-open="${object.id}"`, esc(object.name), badge(object))).join('')}</ul>
       ${map ? `<button type="button" class="btn btn-ghost map-add" ${placing ? 'data-cancel>Отмена' : 'data-place>Поставить объект на карту'}</button>` : ''}`
@@ -135,7 +156,7 @@ function select(id) {
   render()
   panel.scrollTop = 0
   if (!selected) return
-  map?.flyTo(selected.at, Math.max(map.getZoom(), 13), { duration: 0.8 })
+  show([selected.at, Math.max(map?.getZoom() ?? 13, 13)])
   if (matchMedia('(max-width: 860px)').matches) panel.scrollIntoView()
 }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(own)) } catch { /* без хранилища метка живёт до перезагрузки */ } }
@@ -155,7 +176,7 @@ panel.addEventListener('click', event => {
   else if ('place' in button.dataset) { setPlacing(true); render(); if (matchMedia('(max-width: 860px)').matches) $('#map').scrollIntoView() }
   else if ('cancel' in button.dataset) select(null)
   else if ('remove' in button.dataset) {
-    pins.get(selected.id)?.remove(); pins.delete(selected.id)
+    map?.geoObjects.remove(pins.get(selected.id)); pins.delete(selected.id)
     own.splice(own.indexOf(selected), 1); save(); select(null)
   }
 })
@@ -172,6 +193,5 @@ $('#russia').addEventListener('click', () => { select(null); show(RUSSIA) })
 $('#close').addEventListener('click', () => viewer.close())
 viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close() })
 $('#print').addEventListener('click', () => { $('#print-root').innerHTML = $('#viewer-body').innerHTML; window.print() })
-all().forEach(addPin)
-show(MOSCOW)
 render()
+loadYandex().then(startMap, () => show(MOSCOW))

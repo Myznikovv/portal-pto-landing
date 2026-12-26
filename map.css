@@ -5,23 +5,12 @@
 .map-stage { position: relative; min-height: 0; overflow: hidden; border-right: var(--bw-strong) solid var(--ink); }
 .map-stage { isolation: isolate; }
 #map { position: absolute; inset: 0; background: var(--paper); }
+#map iframe { display: block; width: 100%; height: 100%; border: 0; }
 #map.is-placing { cursor: crosshair; }
-.map-off { padding: var(--s-64) var(--s-24); color: var(--muted); text-align: center; }
-
-/* Метка объекта: флажок цвета статуса на белой основе */
-.pin { --state: var(--muted); }
-.pin.is-ready { --state: var(--ok); }
-.pin.is-progress { --state: var(--warn); }
-.pin svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.pin .pole { stroke: var(--ink); stroke-width: 3; }
-.pin .flag { fill: var(--state); stroke: var(--card); stroke-width: 2; }
-.pin .foot { fill: var(--card); stroke: var(--ink); stroke-width: 3; }
-.pin.is-selected .foot { fill: var(--link); stroke: var(--card); }
-.leaflet-tooltip.pin-name { border: var(--bw) solid var(--line); border-radius: var(--r-sm); color: var(--ink); font: 700 var(--fs-12) var(--font-head); }
 
 .map-demo { position: absolute; right: var(--s-12); top: var(--s-12); z-index: 1000; margin: 0; padding: var(--s-4) var(--s-12); background: var(--card);
   border: var(--bw) solid var(--line); border-radius: var(--r-sm); color: var(--muted); font-size: var(--fs-12); }
-.map-views { position: absolute; left: var(--s-12); bottom: var(--s-24); z-index: 1000; display: flex; flex-wrap: wrap; gap: var(--s-8); }
+.map-views { position: absolute; left: var(--s-12); top: var(--s-12); z-index: 1000; display: flex; flex-wrap: wrap; gap: var(--s-8); }
 
 .map-form { display: grid; gap: var(--s-12); margin-top: var(--s-16); }
 .map-form label { display: grid; gap: var(--s-4); color: var(--muted); font-size: var(--fs-14); }
