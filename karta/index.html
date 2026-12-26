@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта объектов — демонстрация | Портал ПТО</title>
+<meta name="description" content="Демонстрация: объекты на карте и комплект исполнительной документации по каждому. Данные вымышленные.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1e2029">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="stylesheet" href="../design/components.css">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../map.css">
+</head>
+<body class="map-page">
+<div class="head"><div class="container">
+  <a class="brand" href="../">Портал<i>.</i>ПТО</a>
+  <nav class="nav" aria-label="Разделы">
+    <a href="../">О портале</a><a href="./" aria-current="page">Карта</a>
+    <a class="btn btn-cta" href="../#s9">Оставить заявку</a>
+  </nav>
+</div></div>
+
+<main class="map-app">
+  <section class="map-stage" aria-label="Генплан с объектами">
+    <svg id="map" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <pattern id="p-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path class="m-grid" d="M40 0H0V40"/></pattern>
+        <pattern id="p-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="m-hatch" d="M0 0V10"/></pattern>
+      </defs>
+      <rect class="m-ground" x="-600" y="-400" width="2400" height="1600"/>
+      <rect x="-600" y="-400" width="2400" height="1600" fill="url(#p-grid)"/>
+      <path class="m-water" d="M-600 690 C-120 620 190 760 520 710 S 1010 600 1800 700 L1800 800 C1010 710 850 800 520 800 S -120 720 -600 790Z"/>
+      <path class="m-park" d="M70 420H300L330 590 90 610Z"/>
+      <path class="m-park" d="M930 90H1140V250L950 270Z"/>
+      <g class="m-road-edge"><path d="M-600 350 L420 330 L780 370 L1800 350"/><path d="M390 -400 L405 330 L440 710"/><path d="M800 -400 L780 370 L830 660"/></g>
+      <g class="m-road"><path d="M-600 350 L420 330 L780 370 L1800 350"/><path d="M390 -400 L405 330 L440 710"/><path d="M800 -400 L780 370 L830 660"/></g>
+      <text class="m-street" x="130" y="348">Проектная улица</text>
+      <text class="m-street" transform="translate(394 90) rotate(89)">Монтажный проезд</text>
+      <text class="m-street" transform="translate(812 470) rotate(80)">Сметный переулок</text>
+      <text class="m-street" x="560" y="758">река Демонстрационная</text>
+      <g class="m-north" transform="translate(1140 690)"><circle r="30"/><path d="M0 -24 L9 14 0 6 -9 14Z"/><text y="-38">С</text></g>
+      <g id="objects"></g>
+    </svg>
+    <div class="map-tools">
+      <button type="button" class="btn btn-ghost" data-zoom="in" aria-label="Приблизить">+</button>
+      <button type="button" class="btn btn-ghost" data-zoom="out" aria-label="Отдалить">−</button>
+      <button type="button" class="btn btn-ghost" data-zoom="all">Весь участок</button>
+    </div>
+    <p class="map-demo">Демонстрация. Объекты, адреса и документы вымышлены.</p>
+  </section>
+  <aside class="map-panel" id="panel" aria-live="polite"></aside>
+</main>
+
+<dialog class="map-dialog" id="viewer" aria-label="Образец документа">
+  <div class="map-dialog-actions">
+    <button type="button" class="btn btn-cta" id="print">Распечатать или сохранить в PDF</button>
+    <button type="button" class="btn btn-ghost" id="close">Закрыть</button>
+  </div>
+  <div id="viewer-body"></div>
+</dialog>
+<div id="print-root"></div>
+<script src="../map.js"></script>
+</body>
+</html>
