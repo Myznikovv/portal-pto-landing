@@ -76,7 +76,7 @@ const loadYandex = () => new Promise((resolve, reject) => {
   document.head.append(script)
 })
 function startMap() {
-  map = new ymaps.Map('map', { center: MOSCOW[0], zoom: MOSCOW[1], controls: [] }, { suppressMapOpenBlock: true, yandexMapDisablePoiInteractivity: true })
+  map = new ymaps.Map('map', { center: MOSCOW[0], zoom: MOSCOW[1], controls: [] }, { yandexMapDisablePoiInteractivity: true })
   if (wide.matches) map.margin.addArea({ left: 0, top: 0, width: document.querySelector('.map-panel').offsetWidth + 32, height: '100%' })
   map.controls.add('zoomControl', { size: 'small', position: { right: 16, top: 72 } })
   PinLayout = ymaps.templateLayoutFactory.createClass(
