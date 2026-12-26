@@ -24,22 +24,24 @@
   </nav>
 </div></div>
 
-<main class="map-app">
-  <section class="map-stage" aria-label="Карта объектов">
-    <div id="map"></div>
-    <div class="map-views" role="group" aria-label="Масштаб карты">
-      <button type="button" class="chip" id="moscow" aria-pressed="true">Москва и область</button>
-      <button type="button" class="chip" id="russia" aria-pressed="false">Вся Россия</button>
-    </div>
+<main class="map-app container">
+  <header class="atlas-heading"><div><p class="atlas-eyebrow">Портал ПТО · Исполнительная документация</p><h1>Карта объектов</h1><p class="atlas-demo">Демонстрационные данные · выберите объект, чтобы посмотреть комплект</p></div><a class="btn btn-ghost atlas-back" href="../">← О портале</a></header>
+  <div class="atlas-metrics" id="total" aria-live="polite"></div>
+  <div class="atlas-grid">
+    <section class="map-stage" aria-label="Карта объектов">
+      <div id="map"></div>
+      <div class="map-views" role="group" aria-label="Масштаб карты">
+        <button type="button" class="chip" id="moscow" aria-pressed="true">Москва и область</button>
+        <button type="button" class="chip" id="russia" aria-pressed="false">Вся Россия</button>
+      </div>
+      <div class="map-legend" aria-label="Статусы объектов"><span class="is-ready"><i></i> Готов</span><span class="is-progress"><i></i> В работе</span><span class="is-none"><i></i> Не начат</span></div>
+    </section>
+    <aside class="atlas-spotlight" id="spotlight" aria-live="polite" aria-label="Выбранный объект"></aside>
+  </div>
+  <section class="atlas-catalogue" aria-label="Все объекты">
+    <div class="atlas-catalogue-title"><h2>Объекты</h2><p>Ход подготовки исполнительной документации</p></div>
+    <div id="panel" class="map-body" aria-live="polite"></div>
   </section>
-  <aside class="map-panel">
-    <header class="map-top">
-      <h1>Карта объектов</h1>
-      <p class="map-total" id="total"></p>
-      <div class="map-bar" aria-hidden="true"><i id="bar"></i></div>
-    </header>
-    <div class="map-body" id="panel" aria-live="polite"></div>
-  </aside>
 </main>
 
 <dialog class="desk" id="desk" aria-labelledby="desk-title">

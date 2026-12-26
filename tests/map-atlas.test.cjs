@@ -1,0 +1,26 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const root=path.join(__dirname,'..')
+const html=fs.readFileSync(path.join(root,'karta/index.html'),'utf8')
+const js=fs.readFileSync(path.join(root,'map.js'),'utf8')
+test('карта и выбранный объект находятся в общей витрине; данные отмечены как демонстрационные',()=>{
+ assert.match(html,/class="atlas-grid"/);assert.match(html,/id="spotlight"/);assert.match(html,/Демонстрационные данные/)
+})
+test('клики по маркерам выбирают объект, а открытие комплекта остаётся отдельным действием',()=>{
+ assert.match(js,/pin\.events\.add\('click', \(\) => selectObject\(object\.id\)\)/);assert.match(js,/data-open-featured/);assert.match(js,/go\(featured\.id\)/)
+})
+test('все доступные образцы имеют PDF, HTML и страницы',()=>{
+ const objects=[...js.matchAll(/id: '(p\d+)'[^\n]*?ready: ('all'|\d+)/g)]
+ const docs=[...js.matchAll(/id: '([^']+)', group: '[^']+'[^\n]*?pages: (\d+)/g)]
+ assert.equal(objects.length,8);assert.equal(docs.length,10)
+ for(const [,id,ready] of [...objects,['','primer',"'all'"]]){
+  const n=ready==="'all'"?docs.length:Number(ready)
+  if(n) assert(fs.statSync(path.join(root,'assets','karta',id,'komplekt.pdf')).size>0)
+  for(const [,doc,pages] of docs.slice(0,n)){
+   const names=[`${doc}.pdf`,`${doc}.html`,`pages/${doc}.jpg`,...Array.from({length:Number(pages)},(_,i)=>`pages/${doc}-${i+1}.jpg`)]
+   for(const name of names)assert(fs.statSync(path.join(root,'assets','karta',id,name)).size>0,`${id}/${name}`)
+  }
+ }
+})
