@@ -100,23 +100,10 @@ const sheets = (object, big = '') => `<span class="sheets ${big}">${DOCS.map((do
 const FILTERS = [['all', 'Все'], ['ready', 'Готовы'], ['progress', 'Собираются'], ['none', 'Не начаты']]
 const matches = object => filter === 'all' || state(object).key === filter
 
-// Условные архитектурные фасады — в стиле чертежей лендинга, не фотографии объектов.
-const artProfiles = {
-  p1: [2, 7, 'school'], p2: [2, 5, 'kindergarten'], p3: [5, 5, 'tower'],
-  p4: [3, 5, 'clinic'], p5: [1, 5, 'sport'], p6: [1, 4, 'boiler'],
-  p7: [2, 6, 'retail'], p8: [4, 6, 'office']
-}
-function buildingArt(object) {
-  const [floors,bays,type] = artProfiles[object.id] || [3,5,'office']
-  const step = 21, height = floors * step + 14, top = 140-height
-  const x = 56, width = 218, gap = width/bays
-  const windows = Array.from({length:floors},(_,f)=>Array.from({length:bays},(_,b)=>
-    '<rect class="art-window" x="'+(x+b*gap+8)+'" y="'+(top+8+f*step)+'" width="'+(gap-15)+'" height="12" rx="1"/>').join('')).join('')
-  const detail = type === 'boiler' ? '<path class="art-shell" d="M288 105 V42 L299 36 V105 Z"/><path class="art-accent" d="M287 55h13m-13 9h13"/>' :
-    type === 'clinic' ? '<path class="art-accent" d="M169 122v12m-6-6h12"/>' :
-    type === 'school' || type === 'kindergarten' ? '<path class="art-shell" d="M168 '+top+'v-14h26v14"/><path class="art-accent" d="M174 '+(top-8)+'h14"/>' :
-    '<path class="art-shell" d="M86 '+top+'v-8h30v8"/>'
-  return '<svg class="building-art" viewBox="0 0 350 176" aria-hidden="true" focusable="false"><path class="art-ground" d="M20 148 274 148 329 116 74 116Z"/><path class="art-measure" d="M22 157H296 M22 152v10m274-10v10 M39 26v114 M34 26h10m-10 114h10"/><path class="art-side" d="M274 '+top+' l25 -15 v'+height+' l-25 15 Z"/><path class="art-roof" d="M56 '+top+' l25 -15 h218 l-25 15 Z"/><rect class="art-shell" x="56" y="'+top+'" width="218" height="'+height+'"/>'+windows+detail+'<path class="art-entrance" d="M148 140v-22h34v22"/><path class="art-line" d="M148 129h34m-17-11v22"/><path class="art-measure" d="M11 148h32m265-8h26"/></svg>'
+// Фотографии демонстрационные: иллюстрируют тип объекта, не реальные объекты заказчиков.
+function objectPhoto(object, eager = false) {
+  const id = /^p[1-8]$/.test(object.id) ? object.id : 'p8'
+  return '<img class="object-photo" src="../assets/karta/photos/'+id+'.webp" alt="" '+(eager?'fetchpriority="high"':'loading="lazy"')+' decoding="async" width="640" height="426">'
 }
 const titleFor = object => object.place || object.name
 function renderFeatured() {
@@ -124,7 +111,7 @@ function renderFeatured() {
   if (!object) { $('#spotlight').innerHTML = '<p>Нет объектов</p>'; return }
   const count = readyCount(object), status = state(object)
   $('#spotlight').className = 'atlas-spotlight is-' + status.key
-  $('#spotlight').innerHTML = '<div class="spotlight-visual">'+buildingArt(object)+'<span class="atlas-schematic">Иллюстрация · '+esc(object.name)+'</span></div>'+
+  $('#spotlight').innerHTML = '<div class="spotlight-visual">'+objectPhoto(object,true)+'<span class="atlas-schematic">Фото-пример · '+esc(object.name)+'</span></div>'+
     '<div class="spotlight-content"><div class="spotlight-row"><span class="spotlight-kicker">ВЫБРАННЫЙ ОБЪЕКТ</span><span class="object-status"><i></i>'+status.word+'</span></div>'+
     '<h2>'+esc(titleFor(object))+'</h2><p class="spotlight-description">Электромонтажные работы · комплект ИД</p>'+
     '<div class="spotlight-progress"><strong>'+count+' <small>/ '+DOCS.length+'</small></strong><span>документов собрано</span></div>'+sheets(object,'spotlight-sheets')+
@@ -157,7 +144,7 @@ function render() {
   panel.innerHTML = `<div class="filters" role="group" aria-label="Статус комплекта">${FILTERS.map(([key, word]) =>
     `<button type="button" class="chip" data-filter="${key}" aria-pressed="${filter === key}">${word} <b>${key === 'all' ? objects.length : objects.filter(object => state(object).key === key).length}</b></button>`).join('')}</div>
     <ul class="items atlas-items">${filtered.map(object => `<li class="is-${state(object).key}"><button type="button" class="atlas-item ${object === featured ? 'is-featured' : ''}" data-open="${esc(object.id)}" aria-pressed="${object === featured}">
-      <span class="atlas-thumb">${buildingArt(object)}</span><span class="atlas-item-info"><small>${esc(object.name)} · ${state(object).word}</small><strong>${esc(titleFor(object))}</strong><span class="atlas-item-count">${readyCount(object)} из ${DOCS.length} документов</span>${sheets(object)}<span class="atlas-item-action">Выбрать объект →</span></span></button></li>`).join('')}</ul>
+      <span class="atlas-thumb">${objectPhoto(object)}</span><span class="atlas-item-info"><small>${esc(object.name)} · ${state(object).word}</small><strong>${esc(titleFor(object))}</strong><span class="atlas-item-count">${readyCount(object)} из ${DOCS.length} документов</span>${sheets(object)}<span class="atlas-item-action">Выбрать объект →</span></span></button></li>`).join('')}</ul>
     ${map ? `<button type="button" class="btn btn-ghost wide" ${placing ? 'data-cancel>Щёлкните по карте или отмените' : 'data-place>Поставить объект на карту'}</button>` : ''}`
 }
 

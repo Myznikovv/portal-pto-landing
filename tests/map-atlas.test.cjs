@@ -24,3 +24,7 @@ test('все доступные образцы имеют PDF, HTML и стра�
   }
  }
 })
+test('архитектурные карточки используют восемь фотографий-примеров вместо схем фасадов',()=>{
+ assert.match(js,/function objectPhoto/);assert.doesNotMatch(js,/function buildingArt/)
+ for(let i=1;i<=8;i++) assert(fs.statSync(path.join(root,'assets','karta','photos','p'+i+'.webp')).size>1000)
+})
