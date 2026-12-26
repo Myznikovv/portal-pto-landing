@@ -226,3 +226,29 @@ main { overflow-x: clip; }
 
 /* Поле-ловушка для ботов: людям не видно, читалкам экрана не объявляется */
 .trap { position: absolute; left: -9999em; width: 1px; height: 1px; overflow: hidden; }
+
+/* Приём заявки и доступность */
+.file-field[hidden] { display: none !important; }
+.file-field input { width: 100%; max-width: 100%; box-sizing: border-box; }
+.file-field input::file-selector-button { color: var(--ink); background: var(--paper); border: var(--bw) solid var(--line); border-radius: var(--r-sm); padding: var(--s-8) var(--s-12); margin-right: var(--s-8); cursor: pointer; }
+.form-policy { margin: 0; font-size: var(--fs-14); color: var(--muted); }
+.form .consent { align-items: flex-start; }
+.form .consent input { flex: 0 0 var(--s-24); width: var(--s-24); height: var(--s-24); }
+.analytics-choice { position: fixed; z-index: 999; bottom: var(--s-16); right: var(--s-16); max-width: min(28rem, calc(100vw - var(--s-32))); padding: var(--s-16); background: var(--card); border: var(--bw) solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-screen); font-size: var(--fs-14); }
+.analytics-choice p { margin: 0 0 var(--s-12); }
+.analytics-settings { justify-self: start; font-size: var(--fs-14); }
+@media (max-width: 360px) {
+  .head .container { gap: var(--s-8); }
+  .head .brand { white-space: nowrap; font-size: var(--fs-14); }
+  .head .container .nav { gap: var(--s-4); }
+  .head .container .nav .btn { font-size: var(--fs-12); padding-inline: var(--s-8); }
+  .head .burger { flex: 0 0 var(--tap); }
+}
+
+.case-section { margin-top: var(--s-64); border-top: var(--bw) solid var(--line); padding-top: var(--s-32); }
+.case-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%, var(--card-max)),1fr)); }
+@media (min-width: 900px) { .case-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+.case-tag { display: block; color: var(--muted); font-size: var(--fs-12); }
+.case-number { display: block; font: 700 var(--fs-h2)/1.2 var(--font-display); color: var(--link); margin-block: var(--s-16); }
+.case-grid h4 { margin: 0 0 var(--s-8); color: var(--ink); font-size: var(--fs-18); }
+.case-note { font-size: var(--fs-14); color: var(--muted); margin: var(--s-16) 0; }

@@ -29,6 +29,8 @@
     const addToPile = () => { filled++; pile.style.setProperty('--fill', Math.min(1, filled / SHEETS)) }
     const resetPile = n => { filled = n; pile.style.setProperty('--fill', Math.min(1, n / SHEETS)) }
     const fly = k => {
+      // На телефоне папка скрыта, поэтому не создаём летящие листы.
+      if (!pile.getClientRects().length || document.hidden) { addToPile(); return }
       const a = art.getBoundingClientRect(), t = pile.getBoundingClientRect(), f = xr.getBoundingClientRect()
       const leaf = document.createElement('i')
       leaf.className = 'xr-fly'
@@ -67,7 +69,7 @@
       const tick = now => { const p = Math.min(1, (now - t0) / DUR); render(p, true); if (p < 1) raf = requestAnimationFrame(tick) }
       raf = requestAnimationFrame(tick)
     }
-    if (reduced) { xr.classList.add('is-static'); render(1, false) }
+    if (reduced || matchMedia('(max-width: 640px)').matches) { xr.classList.add('is-static'); render(1, false) }
     else {
       xr.classList.add('is-live')
       const start = () => (art.querySelector('.xr-xray').complete ? play() : art.querySelector('.xr-xray').addEventListener('load', play, { once: true }))
@@ -76,7 +78,7 @@
     }
   }
   const heroShot = document.getElementById('hero-shot')
-  if (heroShot && !reduced) {
+  if (heroShot && !reduced && !matchMedia('(max-width: 640px)').matches) {
     heroShot.classList.add('vis-anim')
     requestAnimationFrame(() => requestAnimationFrame(() => heroShot.classList.add('is-in')))
   }
@@ -208,7 +210,7 @@
   document.querySelectorAll('[data-topic]').forEach(button => button.addEventListener('click', () => setTimeout(sync)))
   // Печать — когда main.js сообщил об успешной отправке (сообщение есть и это не ошибка)
   new MutationObserver(() => {
-    const ok = /^(Заявка отправлена|Открыли письмо)/.test(message.textContent) && !message.classList.contains('is-error')
+    const ok = /^(Заявка (?:отправлена|принята))/.test(message.textContent) && !message.classList.contains('is-error')
     stamp.classList.toggle('is-pending', !ok)
     stamp.classList.toggle('is-stamped', ok)
   }).observe(message, { childList: true, characterData: true, subtree: true, attributes: true })

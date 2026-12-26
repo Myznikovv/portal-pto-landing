@@ -7,6 +7,7 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
 // Пусто — открывается письмо в почте посетителя
 const LEAD_ENDPOINT = 'https://82.146.32.241/api/v1/landing/leads'
 const LEAD_EMAIL = '7537070@mail.ru'
+const LEAD_CONSENT_VERSION = '2026-12-26'
 
 // ── Заголовок «собирается»: буквы сходятся слева направо. Настоящий текст уже в разметке (sr-only) и остаётся после анимации
 const glyphs = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ'
@@ -69,6 +70,7 @@ const syncPin = () => {
 const updateStory = () => {
   if (!story.classList.contains('is-pinned')) return
   const rect = story.getBoundingClientRect()
+  if (rect.bottom < 0 || rect.top > innerHeight) return
   const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - innerHeight)))
   const span = Math.max(0, cut.getBoundingClientRect().width - reel.clientWidth)
   cut.style.transform = `translateX(${-span * progress}px)`
@@ -99,7 +101,9 @@ const update = () => {
   ;[...rail.children].forEach((link, i) => { link.classList.toggle('is-current', i === current); link.classList.toggle('is-done', i < current) })
   updateStory()
 }
-addEventListener('scroll', update, { passive: true })
+let updating = false
+const scheduleUpdate = () => { if (updating) return; updating = true; requestAnimationFrame(() => { updating = false; update() }) }
+addEventListener('scroll', scheduleUpdate, { passive: true })
 addEventListener('resize', () => { syncPin(); update() })
 syncPin()
 update()
@@ -109,46 +113,79 @@ $$('[data-topic="dealer"]').forEach(button => button.addEventListener('click', (
 
 // ── Форма
 const form = $('#form'), message = $('#form-msg')
+const submitButton = form.querySelector('button[type="submit"]')
 const setError = (id, text) => { $('#' + id).textContent = text; return Boolean(text) }
+let requestId = null, submitting = false
+// UUID относится к одной попытке с неизменным содержанием. При повторе после ошибки сохраняем его.
+form.addEventListener('input', () => { requestId = null })
+form.addEventListener('change', () => { requestId = null })
+submitButton.disabled = false
 form.addEventListener('submit', async event => {
   event.preventDefault()
+  if (submitting) return
   const data = Object.fromEntries(new FormData(form))
+  delete data.estimate
+  delete data.consent
+  const file = $('#f-estimate').files?.[0]
   const digits = String(data.phone || '').replace(/\D/g, '')
   const failed = [
     setError('e-name', data.name?.trim() ? '' : 'Укажите имя'),
-    setError('e-phone', digits.length >= 10 ? '' : 'Введите номер полностью'),
-    setError('e-consent', $('#f-consent').checked ? '' : 'Нужно согласие на обработку данных')
+    setError('e-phone', digits.length >= 10 && digits.length <= 15 ? '' : 'Введите номер полностью'),
+    setError('e-consent', $('#f-consent').checked ? '' : 'Нужно согласие на обработку данных'),
+    setError('e-estimate', !file ? '' : !/\.(pdf|xlsx|xls)$/i.test(file.name) ? 'Выберите файл PDF, XLS или XLSX' :
+      file.size <= 0 ? 'Файл пуст' : file.size > 5 * 1024 * 1024 ? 'Файл должен быть не больше 5 МБ' : '')
   ].some(Boolean)
   $('#f-name').parentElement.classList.toggle('is-error', Boolean($('#e-name').textContent))
   $('#f-phone').parentElement.classList.toggle('is-error', Boolean($('#e-phone').textContent))
+  $('#f-estimate').parentElement.classList.toggle('is-error', Boolean($('#e-estimate').textContent))
   message.classList.remove('is-error')
-  if (failed) { message.textContent = ''; return }
+  if (failed) { message.textContent = 'Проверьте выделенные поля.'; return }
 
-  const lines = [`Имя: ${data.name}`, `Телефон: ${data.phone}`, `Компания: ${data.company || '—'}`, `Что нужно: ${data.topic}`, `Комментарий: ${data.note || '—'}`]
   if (!LEAD_ENDPOINT) {
-    location.href = `mailto:${LEAD_EMAIL}?subject=${encodeURIComponent('Заявка с лендинга ПТО')}&body=${encodeURIComponent(lines.join('\n'))}`
-    message.textContent = 'Открыли письмо в вашей почте — отправьте его, и мы ответим.'
+    // Без сервера не пересылаем персональные данные через URL или сторонние обработчики.
+    message.classList.add('is-error')
+    message.textContent = 'Форма временно недоступна. Позвоните: +7 977 753-70-70.'
     return
   }
   try {
-    const button = form.querySelector('button[type="submit"]')
-    button.disabled = true
-    message.textContent = 'Отправляем…'
-    // urlencoded — «простой» запрос без preflight: портал за nginx/Next не отвечает на OPTIONS заголовками CORS
-    const response = await fetch(LEAD_ENDPOINT, { method: 'POST', body: new URLSearchParams({ ...data, page: location.href }) })
-      .finally(() => { button.disabled = false })
-    if (response.status === 400) {
-      const problem = await response.json().catch(() => ({}))
-      message.classList.add('is-error')
-      message.textContent = problem.message || 'Проверьте имя и телефон.'
-      return
+    submitting = true
+    submitButton.disabled = true
+    message.textContent = file ? 'Отправляем заявку и смету…' : 'Отправляем заявку…'
+    requestId ||= crypto.randomUUID()
+    const page = new URL(location.href)
+    const payload = { ...data, page: page.origin + page.pathname, consent: 'true', consentVersion: LEAD_CONSENT_VERSION,
+      requestId, ...window.ptoAnalytics?.getUtm() }
+    // URLSearchParams и FormData — простые запросы. Не устанавливать Content-Type вручную.
+    let body
+    if (file) {
+      body = new FormData()
+      for (const [key, value] of Object.entries(payload)) body.append(key, value)
+      body.append('estimate', file, file.name)
+    } else body = new URLSearchParams(payload)
+    const response = await fetch(LEAD_ENDPOINT, { method: 'POST', body, ...(AbortSignal.timeout ? {signal: AbortSignal.timeout(30000)} : {}) })
+    if (!response.ok) {
+      if ([400,409,413,429].includes(response.status)) {
+        const problem = await response.json().catch(() => ({}))
+        message.classList.add('is-error')
+        if (response.status === 409) requestId = null
+        const fallback = {400:'Проверьте имя и телефон.',409:'Данные заявки изменились. Повторите отправку.',413:'Файл слишком большой.',429:'Слишком много попыток. Попробуйте позже.'}
+        message.textContent = typeof problem.message === 'string' ? problem.message : fallback[response.status]
+        return
+      }
+      throw new Error(String(response.status))
     }
-    if (!response.ok) throw new Error(String(response.status))
+    const result = await response.json()
+    if (result?.ok !== true) throw new Error('Invalid response')
     form.reset()
-    message.textContent = 'Заявка отправлена. Ответим в рабочее время.'
+    requestId = null
+    message.textContent = 'Заявка принята. Ответим в рабочее время.'
+    if (!result.duplicate) window.ptoAnalytics?.goal('lead_success')
   } catch {
     message.classList.add('is-error')
-    message.textContent = `Не удалось отправить. Позвоните: +7 977 753-70-70 или напишите на ${LEAD_EMAIL}.`
+    message.textContent = `Не удалось отправить. Повторите попытку или позвоните: +7 977 753-70-70. Почта: ${LEAD_EMAIL}.`
+  } finally {
+    submitting = false
+    submitButton.disabled = false
   }
 })
 

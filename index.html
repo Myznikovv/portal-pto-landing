@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="design/tokens.css?v=95">
 <link rel="stylesheet" href="design/components.css">
-<link rel="stylesheet" href="site.css?v=50">
+<link rel="stylesheet" href="site.css?v=launch-1">
 <link rel="stylesheet" href="article.css">
 <link rel="stylesheet" href="visuals.css?v=157">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://myznikovv.github.io/portal-pto-landing/#org", "name": "ООО «БИЗНЕСТЕХНОЛОГИИ»", "alternateName": "Портал ПТО", "url": "https://myznikovv.github.io/portal-pto-landing/", "logo": "https://myznikovv.github.io/portal-pto-landing/favicon.svg", "telephone": "+7 977 753-70-70", "email": "7537070@mail.ru", "taxID": "9719009312", "address": {"@type": "PostalAddress", "streetAddress": "ул. Константина Федина, д. 13", "addressLocality": "Москва", "postalCode": "105215", "addressCountry": "RU"}}, {"@type": "WebPage", "@id": "https://myznikovv.github.io/portal-pto-landing/", "url": "https://myznikovv.github.io/portal-pto-landing/", "name": "Исполнительная документация и ПТО: АОСР из сметы", "inLanguage": "ru-RU", "about": {"@id": "https://myznikovv.github.io/portal-pto-landing/#org"}}, {"@type": "Service", "name": "Оформление исполнительной документации", "serviceType": "Исполнительная документация", "provider": {"@id": "https://myznikovv.github.io/portal-pto-landing/#org"}, "areaServed": {"@type": "Country", "name": "Россия"}, "description": "АОСР, реестры материалов, сертификаты, ведомости и исполнительные схемы собираются из сметы в один PDF-комплект."}, {"@type": "Service", "name": "Ведение ПТО на аутсорсе", "serviceType": "Услуги ПТО", "provider": {"@id": "https://myznikovv.github.io/portal-pto-landing/#org"}, "areaServed": {"@type": "Country", "name": "Россия"}, "description": "Ведём ПТО и собираем исполнительную документацию по заказу подрядчика или дилера; стоимость по прайсу от суммы заказа."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Что входит в исполнительную документацию?", "acceptedAnswer": {"@type": "Answer", "text": "Обложка, титульный лист и общий реестр; приказы и разрешительные документы, выписки СРО; ведомость подсчёта выполненных работ; для каждого акта — АОСР, реестр материалов, исполнительные схемы и сертификаты; корешок папки и этикетка носителя. В портале всё это собирается в один PDF."}}, {"@type": "Question", "name": "Что такое АОСР и когда его оформляют?", "acceptedAnswer": {"@type": "Answer", "text": "АОСР — акт освидетельствования скрытых работ. Его оформляют на работы, которые закрываются следующими этапами: контур заземления в грунте, трубы в стяжке пола, кабель в штробе или за подвесным потолком. Акт подписывают до того, как работу закроют. В портале текст акта собирается из сметы автоматически, даты и формулировки можно поправить."}}, {"@type": "Question", "name": "Почему заказчик не подписывает КС-2 без исполнительной документации?", "acceptedAnswer": {"@type": "Answer", "text": "Исполнительная документация подтверждает, что работы выполнены по проекту и из заявленных материалов. Пока нет актов скрытых работ, реестров и сертификатов, заказчику нечем подтвердить объём в КС-2 — поэтому приёмка и оплата откладываются."}}, {"@type": "Question", "name": "Можно ли передать ведение ПТО на аутсорс?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Вы передаёте заказ, мы ведём ПТО и собираем исполнительную документацию. Это удобно подрядчикам и дилерам, которым невыгодно держать своего инженера ПТО."}}, {"@type": "Question", "name": "Сколько стоит оформление исполнительной документации?", "acceptedAnswer": {"@type": "Answer", "text": "Стоимость считается по прайсу от суммы заказа: чем больше заказ, тем ниже ставка. Пришлите смету или сумму заказа — посчитаем."}}, {"@type": "Question", "name": "Где хранятся документы по объекту?", "acceptedAnswer": {"@type": "Answer", "text": "В портале, у вашей компании: смета, акты, приказы, выписки СРО и сертификаты. Документы не пропадают, если меняется инженер ПТО, а комплект можно пересобрать после правок в смете."}}]}]}</script>
@@ -67,8 +67,8 @@
 </div>
   <figure class="hero-shot xr" id="hero-shot">
     <div class="xr-art" id="xr-art" title="Нажмите, чтобы показать ещё раз">
-      <img class="xr-base" src="assets/hero/complex.webp?v=3" alt="Аксонометрия жилого комплекса: две секции на стилобате с паркингом" width="960" height="1200" fetchpriority="high">
-      <img class="xr-xray" src="assets/hero/complex-xray.webp?v=3" alt="Тот же комплекс в разрезе: скрытые электромонтажные работы — стояки, этажные щиты, лотки паркинга, ВРУ и контур заземления" width="960" height="1200">
+      <img class="xr-base" src="assets/hero/complex.webp?v=3" srcset="assets/hero/complex-640.webp 640w, assets/hero/complex.webp?v=3 960w" sizes="(max-width: 40em) 90vw, 45vw" alt="Аксонометрия жилого комплекса: две секции на стилобате с паркингом" width="960" height="1200" fetchpriority="high">
+      <img class="xr-xray" src="assets/hero/complex-xray.webp?v=3" srcset="assets/hero/complex-xray-640.webp 640w, assets/hero/complex-xray.webp?v=3 960w" sizes="(max-width: 40em) 90vw, 45vw" alt="Тот же комплекс в разрезе: скрытые электромонтажные работы — стояки, этажные щиты, лотки паркинга, ВРУ и контур заземления" width="960" height="1200">
       <div class="xr-scan" aria-hidden="true"></div>
       <span class="xr-tag" style="--x: 32%; --y: 30%"><b>Стояки</b></span>
       <span class="xr-tag" style="--x: 15%; --y: 72%"><b>Паркинг</b></span>
@@ -91,41 +91,41 @@
   <span class="sheet">Лист 2 из 9 · знакомо?</span>
   <h2 class="head2"><span class="sr-only">Где застревают деньги за выполненные работы</span><span aria-hidden="true" class="display" data-scramble="Где застревают">Где застревают</span><span aria-hidden="true" class="display is-accent">ваши деньги</span></h2>
   <p class="lead">Работа на объекте сделана. Дальше всё упирается в бумаги — и каждая из этих ситуаций откладывает оплату.</p>
-  <figure class="tl" id="lag" aria-label="Схема: обычно после работ идёт время сборки исполнительной, и оплата ждёт; с порталом акты оформляются по ходу работ, и КС-2 подписывают сразу">
+  <figure class="tl" id="lag" aria-label="Схема: обычно после работ идёт время сборки исполнительной, и оплата ждёт; с порталом акты оформляются по ходу работ, и документы к КС-2 готовы к приёмке">
     <div class="tl-axis" aria-hidden="true"><span>старт работ</span><span>работы сданы</span><span>время →</span></div>
     <div class="tl-row tl-usual">
       <span class="tl-name">Как обычно</span>
       <div class="tl-track">
         <span class="tl-bar tl-work" style="--a: 0; --b: 55; --i: 0">Работы на объекте</span>
         <span class="tl-bar tl-wait" style="--a: 55; --b: 92; --i: 1">Собирают ИД — оплата ждёт</span>
-        <span class="tl-pay" style="--at: 92; --i: 2"><img src="assets/icons/payment.webp" alt="оплата" width="256" height="256"></span>
-        <span class="tl-pin" style="--at: 61; --i: 3"><img src="assets/icons/ks2-unsigned.webp" alt="" width="256" height="256"><b>01</b></span>
-        <span class="tl-pin" style="--at: 70; --i: 4"><img src="assets/icons/corrections.webp" alt="" width="256" height="256"><b>02</b></span>
-        <span class="tl-pin" style="--at: 79; --i: 5"><img src="assets/icons/certs-mail.webp" alt="" width="256" height="256"><b>03</b></span>
-        <span class="tl-pin" style="--at: 88; --i: 6"><img src="assets/icons/engineer-left.webp" alt="" width="256" height="256"><b>04</b></span>
+        <span class="tl-pay" style="--at: 92; --i: 2"><img src="assets/icons/payment.webp" alt="оплата" width="256" height="256" loading="lazy" decoding="async"></span>
+        <span class="tl-pin" style="--at: 61; --i: 3"><img src="assets/icons/ks2-unsigned.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>01</b></span>
+        <span class="tl-pin" style="--at: 70; --i: 4"><img src="assets/icons/corrections.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>02</b></span>
+        <span class="tl-pin" style="--at: 79; --i: 5"><img src="assets/icons/certs-mail.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>03</b></span>
+        <span class="tl-pin" style="--at: 88; --i: 6"><img src="assets/icons/engineer-left.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>04</b></span>
       </div>
     </div>
     <div class="tl-row">
       <span class="tl-name">С порталом<small>акты по ходу работ</small></span>
       <div class="tl-track">
         <span class="tl-bar tl-work" style="--a: 0; --b: 55; --i: 0">Работы + акты по ходу</span>
-        <span class="tl-acts"><span class="tl-act" style="--at: 9"><img src="assets/icons/stamp-ok.webp" alt="" width="256" height="256"><b>АОСР-1</b></span><span class="tl-act" style="--at: 20"><img src="assets/icons/stamp-ok.webp" alt="" width="256" height="256"><b>АОСР-2</b></span><span class="tl-act" style="--at: 31"><img src="assets/icons/stamp-ok.webp" alt="" width="256" height="256"><b>АОСР-3</b></span><span class="tl-act" style="--at: 42"><img src="assets/icons/stamp-ok.webp" alt="" width="256" height="256"><b>АОСР-4</b></span><span class="tl-act" style="--at: 51"><img src="assets/icons/stamp-ok.webp" alt="" width="256" height="256"><b>АОСР-5</b></span></span>
-        <span class="tl-pay" style="--at: 55; --i: 3"><img src="assets/icons/payment.webp" alt="оплата" width="256" height="256"></span>
+        <span class="tl-acts"><span class="tl-act" style="--at: 9"><img src="assets/icons/stamp-ok.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>АОСР-1</b></span><span class="tl-act" style="--at: 20"><img src="assets/icons/stamp-ok.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>АОСР-2</b></span><span class="tl-act" style="--at: 31"><img src="assets/icons/stamp-ok.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>АОСР-3</b></span><span class="tl-act" style="--at: 42"><img src="assets/icons/stamp-ok.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>АОСР-4</b></span><span class="tl-act" style="--at: 51"><img src="assets/icons/stamp-ok.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>АОСР-5</b></span></span>
+        <span class="tl-pay" style="--at: 55; --i: 3"><img src="assets/icons/payment.webp" alt="оплата" width="256" height="256" loading="lazy" decoding="async"></span>
       </div>
     </div>
-    <div class="tl-dim" aria-hidden="true" style="--a: 55; --b: 92"><b>оплата раньше на всё время сборки ИД</b></div>
+    <div class="tl-dim" aria-hidden="true" style="--a: 55; --b: 92"><b>меньше задержек из-за сбора ИД</b></div>
   </figure>
   <div class="m-only m-flow">
     <div class="m-card m-lane is-bad"><span class="m-k">Как обычно</span>
-      <ol class="m-steps"><li>Работы на объекте</li><li class="wait">Собирают ИД — оплата ждёт</li><li class="pay"><img src="assets/icons/payment.webp" alt="" width="256" height="256">Оплата — через месяц после работ</li></ol></div>
+      <ol class="m-steps"><li>Работы на объекте</li><li class="wait">Собирают ИД — оплата ждёт</li><li class="pay"><img src="assets/icons/payment.webp" alt="" width="256" height="256" loading="lazy" decoding="async">Оплата — после подготовки ИД</li></ol></div>
     <div class="m-card m-lane is-good"><span class="m-k">С порталом</span>
-      <ol class="m-steps"><li>Работы + акты по ходу <em>АОСР-1…5 готовы к концу работ</em></li><li class="pay"><img src="assets/icons/payment.webp" alt="" width="256" height="256">Оплата — сразу после сдачи</li></ol></div>
+      <ol class="m-steps"><li>Работы + акты по ходу <em>АОСР-1…5 готовы к концу работ</em></li><li class="pay"><img src="assets/icons/payment.webp" alt="" width="256" height="256" loading="lazy" decoding="async">Оплата — после приёмки по договору</li></ol></div>
   </div>
   <ul class="m-only m-pains">
-    <li class="m-card"><img src="assets/icons/ks2-unsigned.webp" alt="" width="256" height="256"><div><b>«Без исполнительной КС-2 не подпишем»</b><span>Акты собираются по ходу работ из сметы — комплект готов вместе с работами</span></div></li>
-    <li class="m-card"><img src="assets/icons/corrections.webp" alt="" width="256" height="256"><div><b>Одно замечание — переписывать все акты</b><span>Правите смету в одном месте — портал пересоберёт комплект</span></div></li>
-    <li class="m-card"><img src="assets/icons/certs-mail.webp" alt="" width="256" height="256"><div><b>Сертификаты по почте и флешкам</b><span>Привязаны к материалам и сами попадают в акт и PDF</span></div></li>
-    <li class="m-card"><img src="assets/icons/engineer-left.webp" alt="" width="256" height="256"><div><b>Инженер ушёл — исполнительная с ним</b><span>Всё хранится в портале у компании, а не у одного человека</span></div></li>
+    <li class="m-card"><img src="assets/icons/ks2-unsigned.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>«Без исполнительной КС-2 не подпишем»</b><span>Акты собираются по ходу работ из сметы — комплект готов вместе с работами</span></div></li>
+    <li class="m-card"><img src="assets/icons/corrections.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>Одно замечание — переписывать все акты</b><span>Правите смету в одном месте — портал пересоберёт комплект</span></div></li>
+    <li class="m-card"><img src="assets/icons/certs-mail.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>Сертификаты по почте и флешкам</b><span>Привязаны к материалам и сами попадают в акт и PDF</span></div></li>
+    <li class="m-card"><img src="assets/icons/engineer-left.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>Инженер ушёл — исполнительная с ним</b><span>Всё хранится в портале у компании, а не у одного человека</span></div></li>
   </ul>
   <ol class="fixes">
     <li><span class="fx-n"><img src="assets/icons/ks2-unsigned.webp" alt="" width="256" height="256" loading="lazy"><b>01</b></span><s>«Без исполнительной КС-2 не подпишем»</s><b>Акты собираются по ходу работ из сметы — комплект готов вместе с работами</b></li>
@@ -377,16 +377,16 @@
       <li><button type="button" class="asm-step"><b>Печать и комплект</b><span>Акты складываются в итоговый комплект ИД одним PDF.</span></button></li>
     </ol>
   </div>
-  <ol class="m-only m-tl"><li><span class="tl-n" aria-hidden="true">1</span><div class="m-card m-row"><img src="assets/icons/binder.webp" alt="" width="256" height="256"><div><span class="m-k">Смета · поз. 14</span><b>Монтаж лотков 200×50 за потолком</b><span>180 м — уходит в пункты 1 и 3 акта</span></div></div></li><li><span class="tl-n" aria-hidden="true">2</span><div class="m-card m-row"><img src="assets/icons/certificate.webp" alt="" width="256" height="256"><div><span class="m-k">Материал</span><b>Лоток перфорированный 200×50</b><span>сертификат приложен</span></div></div></li><li><span class="tl-n" aria-hidden="true">3</span><div class="m-card m-row"><img src="assets/icons/ks2-unsigned.webp" alt="" width="256" height="256"><div><span class="m-k">Приказы и участники</span><b>Заказчик, подрядчик, стройконтроль</b><span>реквизиты и выписки СРО подставлены</span></div></div></li><li><span class="tl-n" aria-hidden="true">4</span><div class="m-card m-act"><span class="m-k">ДЕМО-01-ЭОМ</span><b>Акт освидетельствования скрытых работ № 3</b>
+  <ol class="m-only m-tl"><li><span class="tl-n" aria-hidden="true">1</span><div class="m-card m-row"><img src="assets/icons/binder.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><div><span class="m-k">Смета · поз. 14</span><b>Монтаж лотков 200×50 за потолком</b><span>180 м — уходит в пункты 1 и 3 акта</span></div></div></li><li><span class="tl-n" aria-hidden="true">2</span><div class="m-card m-row"><img src="assets/icons/certificate.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><div><span class="m-k">Материал</span><b>Лоток перфорированный 200×50</b><span>сертификат приложен</span></div></div></li><li><span class="tl-n" aria-hidden="true">3</span><div class="m-card m-row"><img src="assets/icons/ks2-unsigned.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><div><span class="m-k">Приказы и участники</span><b>Заказчик, подрядчик, стройконтроль</b><span>реквизиты и выписки СРО подставлены</span></div></div></li><li><span class="tl-n" aria-hidden="true">4</span><div class="m-card m-act"><span class="m-k">ДЕМО-01-ЭОМ</span><b>Акт освидетельствования скрытых работ № 3</b>
       <ul><li><span>Работы</span>Монтаж лотков, 180 м</li><li><span>Материал</span>Лоток 200×50 — сертификат</li><li><span>Документы</span>Схема, фото</li></ul>
-      <div class="m-signs"><img src="assets/icons/sign-1.webp" alt="" width="480" height="112"><img src="assets/icons/sign-2.webp" alt="" width="480" height="180"><img src="assets/icons/sign-3.webp" alt="" width="480" height="102"></div>
-      <img class="m-stamp" src="assets/icons/stamp-ok.webp" alt="" width="256" height="256"></div></li></ol>
+      <div class="m-signs"><img src="assets/icons/sign-1.webp" alt="" width="480" height="112" loading="lazy" decoding="async"><img src="assets/icons/sign-2.webp" alt="" width="480" height="180" loading="lazy" decoding="async"><img src="assets/icons/sign-3.webp" alt="" width="480" height="102" loading="lazy" decoding="async"></div>
+      <img class="m-stamp" src="assets/icons/stamp-ok.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></div></li></ol>
   <div class="build" aria-label="Пример: строка сметы превращается в акт скрытых работ (данные демонстрационные)">
     <div class="asm-src" aria-hidden="true">
-      <span class="src" data-src="1" data-to="f1"><img src="assets/icons/binder.webp" alt="" width="256" height="256"><b>Смета · поз. 14</b><em>Лотки 200×50 · 180 м</em></span>
-      <span class="src" data-src="2" data-to="f3"><img src="assets/icons/certificate.webp" alt="" width="256" height="256"><b>Материал</b><em>сертификат приложен</em></span>
-      <span class="src" data-src="3" data-to="sign"><img src="assets/icons/ks2-unsigned.webp" alt="" width="256" height="256"><b>Приказы</b><em>3 участника, СРО</em></span>
-      <span class="src" data-src="4" data-to="f2"><img src="assets/icons/scheme.webp" alt="" width="256" height="256"><b>Проект</b><em>ДЕМО-01-ЭОМ, л. 4</em></span>
+      <span class="src" data-src="1" data-to="f1"><img src="assets/icons/binder.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>Смета · поз. 14</b><em>Лотки 200×50 · 180 м</em></span>
+      <span class="src" data-src="2" data-to="f3"><img src="assets/icons/certificate.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>Материал</b><em>сертификат приложен</em></span>
+      <span class="src" data-src="3" data-to="sign"><img src="assets/icons/ks2-unsigned.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>Приказы</b><em>3 участника, СРО</em></span>
+      <span class="src" data-src="4" data-to="f2"><img src="assets/icons/scheme.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>Проект</b><em>ДЕМО-01-ЭОМ, л. 4</em></span>
     </div>
     <svg class="asm-wires" id="asm-wires" aria-hidden="true" focusable="false"></svg>
     <article class="aosr" id="asm-doc">
@@ -422,11 +422,11 @@
     <div class="k-grid">
       <div class="k-card"><span class="k-fan" aria-hidden="true"><i></i><i></i><i></i><i><b>Ведомость</b><em>работ</em><span class="k-table"></span><u>06</u></i></span><div class="k-txt"><i class="m-st ok" aria-label="готово"></i><b>Общая часть</b><span>6 листов</span></div></div>
       <div class="k-card"><span class="k-fan" aria-hidden="true"><i></i><i></i><i></i><i><b>АОСР-1</b><em>заземление</em><svg class="k-ic" viewBox="0 0 32 24" aria-hidden="true"><path d="M16 2v10M6 12h20M10 16h12M13 20h6"/></svg><u>10</u></i></span><div class="k-txt"><i class="m-st ok" aria-label="готово"></i><b>АОСР-1</b><span>заземление · 4&nbsp;листа</span></div></div>
-      <div class="k-card is-warn"><span class="k-fan" aria-hidden="true"><i></i><i></i><i></i><i><b>Сертификат</b><em>труба ПНД Ø25</em><img class="k-cert" src="assets/icons/certificate.webp" alt="" width="256" height="256"><u>14</u></i></span><div class="k-txt"><i class="m-st warn" aria-label="не хватает"></i><b>АОСР-2</b><span>Нет сертификата</span></div></div>
+      <div class="k-card is-warn"><span class="k-fan" aria-hidden="true"><i></i><i></i><i></i><i><b>Сертификат</b><em>труба ПНД Ø25</em><img class="k-cert" src="assets/icons/certificate.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><u>14</u></i></span><div class="k-txt"><i class="m-st warn" aria-label="не хватает"></i><b>АОСР-2</b><span>Нет сертификата</span></div></div>
       <div class="k-card"><span class="k-fan" aria-hidden="true"><i></i><i></i><i></i><i><b>АОСР-3</b><em>и ещё два</em><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5l6.5-6.5a3 3 0 0 1 4.2 4.2l-8 8a5 5 0 0 1-7-7L12 3"/></svg><u>26</u></i></span><div class="k-txt"><i class="m-st ok" aria-label="готово"></i><b>Ещё 3 акта</b><span>12 листов</span></div></div>
     </div>
     <div class="k-join" aria-hidden="true"><i></i></div>
-    <div class="k-pdf"><span class="k-binder"><img src="assets/icons/binder.webp" alt="" width="256" height="256"><b>PDF</b></span><div><b>ДЕМО-01-ЭОМ.pdf</b><span>весь комплект одним файлом</span></div></div>
+    <div class="k-pdf"><span class="k-binder"><img src="assets/icons/binder.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><b>PDF</b></span><div><b>ДЕМО-01-ЭОМ.pdf</b><span>весь комплект одним файлом</span></div></div>
     <div class="m-tip"><svg class="m-bulb" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.2 1.1 2V17h5v-1.2c0-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg><div><b>Подсказка сборки</b><span>АОСР-2: нет сертификата на трубу ПНД Ø25 — добавьте файл к материалу, и лист 14 встанет на место.</span></div></div>
   </div>
   <figure class="deck-wrap" id="kit" aria-label="Пример комплекта ИД: общая часть, затем по каждому акту — АОСР, реестр материалов, схема и сертификат; у АОСР-2 не хватает сертификата, сборка подсказывает это">
@@ -526,6 +526,16 @@
     <li style="--i: 2"><span class="route-n mono"><i>03 · </i>портал</span><b>Ход оформления виден вам</b><span>Какие акты готовы, чего не хватает</span></li>
     <li style="--i: 3"><span class="route-n mono"><i>04 · </i>заказчик</span><b>Получает комплект ИД</b><span>Одним PDF к подписанию КС-2</span><span class="stamp route-stamp" aria-hidden="true">ИД<br>сдана</span></li>
   </ol>
+<div class="case-section" aria-labelledby="cases-h">
+  <span class="sheet">Из практики ПТО</span><h3 id="cases-h" class="head2">Что уже подготовили для объектов</h3>
+  <div class="cols case-grid">
+    <article class="card"><span class="case-tag mono">Сверка ИД и материалов</span><strong class="case-number">800+</strong><h4>Карточек материалов проверено</h4><p>На крупном строительном объекте сопоставили реквизиты в десятках заявок с исходными документами. Уточнили более 100 связей документов качества с актами.</p></article>
+    <article class="card"><span class="case-tag mono">Электромонтаж</span><strong class="case-number">30+</strong><h4>Сметных работ по АОСР</h4><p>Сгруппировали работы по технологии и подготовили комплект PDF-схем и CAD-файлов для проверки проектировщиком. Проектные объёмы отделены от фактических.</p></article>
+    <article class="card"><span class="case-tag mono">Кровля и фасад</span><strong class="case-number">50+</strong><h4>Страниц в комплекте ИД</h4><p>Собрали для проверки более 10 подготовительных актов, схемы, паспорта материалов и титульный лист. Неизвестные реквизиты выделили для уточнения.</p></article>
+  </div>
+  <p class="case-note">Обезличенные примеры подготовки документации. Согласование и приёмка работ проводятся отдельно.</p>
+  <div class="row"><a class="btn btn-ghost" href="karta/">Посмотреть демонстрационные объекты и документы</a></div>
+</div>
 </div></section>
 
 <section class="section is-paper" id="s8"><div class="container">
@@ -550,23 +560,26 @@
   <h2 class="head2"><span class="sr-only">Пришлите смету — разберём вашу исполнительную</span><span aria-hidden="true" class="display" data-scramble="Пришлите смету">Пришлите смету</span><span aria-hidden="true" class="display is-accent">разберём вашу ИД</span></h2>
   <p class="lead">Расскажите, что за объект и на каком этапе исполнительная. Ответим в рабочее время и скажем, что нужно, чтобы закрыть её без задержки оплаты.</p>
   <div class="apply">
-  <form class="form" id="form" novalidate>
+  <form class="form" id="form" method="post" enctype="multipart/form-data" novalidate>
     <div class="two">
-      <div class="field"><label for="f-name">Имя</label><input id="f-name" name="name" autocomplete="name" required><span class="hint" id="e-name"></span></div>
-      <div class="field"><label for="f-phone">Телефон</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7" required><span class="hint" id="e-phone"></span></div>
+      <div class="field"><label for="f-name">Имя</label><input id="f-name" name="name" autocomplete="name" maxlength="100" required aria-describedby="e-name"><span class="hint" id="e-name"></span></div>
+      <div class="field"><label for="f-phone">Телефон</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7" maxlength="40" required aria-describedby="e-phone"><span class="hint" id="e-phone"></span></div>
     </div>
     <div class="two">
-      <div class="field"><label for="f-company">Компания</label><input id="f-company" name="company" autocomplete="organization"></div>
+      <div class="field"><label for="f-company">Компания</label><input id="f-company" name="company" autocomplete="organization" maxlength="150"></div>
       <div class="field"><label for="f-topic">Что нужно</label><select id="f-topic" name="topic">
         <option value="Оформить документацию">Оформить документацию</option>
         <option value="Подключить портал">Подключить портал</option>
         <option value="Стать дилером" data-key="dealer">Стать дилером</option></select></div>
     </div>
-    <div class="field"><label for="f-note">Комментарий</label><textarea id="f-note" name="note" rows="3" placeholder="Например: электромонтаж, около 10 актов, сдача КС-2 в конце месяца"></textarea></div>
+    <div class="field"><label for="f-note">Комментарий</label><textarea id="f-note" name="note" rows="3" maxlength="1500" placeholder="Например: электромонтаж, около 10 актов, сдача КС-2 в конце месяца"></textarea></div>
+    <div class="field file-field" id="estimate-field" hidden><label for="f-estimate">Смета <span class="hint">(необязательно)</span></label><input id="f-estimate" type="file" name="estimate" accept=".pdf,.xls,.xlsx" aria-describedby="e-estimate estimate-hint" disabled><span class="hint" id="estimate-hint">PDF, XLS, XLSX до 5 МБ. Не прикладывайте паспорта, личные данные и закрытые документы.</span><span class="hint" id="e-estimate"></span></div>
     <div class="trap" aria-hidden="true"><label for="f-website">Сайт</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
-    <label class="consent"><input type="checkbox" id="f-consent" required><span>Согласен на обработку персональных данных по <a href="https://xn----7sbzkmbfbku1a.xn--p1ai/policy" target="_blank" rel="noopener">политике конфиденциальности</a></span></label>
+    <label class="consent"><input type="checkbox" id="f-consent" name="consent" required aria-describedby="e-consent"><span>Даю <a href="consent/" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a> для ответа на заявку.</span></label>
+    <p class="form-policy">Как мы работаем с данными: <a href="policy/" target="_blank" rel="noopener noreferrer">политика конфиденциальности</a>.</p>
     <span class="hint" id="e-consent" style="color: var(--bad)"></span>
-    <div class="row"><button class="btn btn-cta" type="submit">Отправить заявку</button><span class="form-msg" id="form-msg" role="status"></span></div>
+    <div class="row"><button class="btn btn-cta" type="submit" disabled>Отправить заявку</button><span class="form-msg" id="form-msg" role="status"></span></div>
+    <noscript><p>Для отправки заявки включите JavaScript или свяжитесь с нами по телефону.</p></noscript>
     <p class="form-call">Удобнее голосом — <a href="tel:+79777537070">+7 977 753-70-70</a>, в рабочее время.</p>
   </form>
   <aside class="req" aria-hidden="true">
@@ -589,11 +602,12 @@
 
 <footer class="foot"><div class="container">
   <div><a class="brand" href="#s1">Портал<i>.</i>ПТО</a><p>ООО «БИЗНЕСТЕХНОЛОГИИ»<br>ИНН 9719009312 · КПП 771901001<br>ОГРН 1207700412138</p></div>
-  <div><p>105215, г. Москва, ул. Константина Федина, д. 13</p><p><a href="tel:+79777537070">+7 977 753-70-70</a><br><a href="mailto:7537070@mail.ru">7537070@mail.ru</a></p></div>
+  <div><p>105215, г. Москва, ул. Константина Федина, д. 13</p><p><a href="tel:+79777537070">+7 977 753-70-70</a><br><a href="mailto:7537070@mail.ru">7537070@mail.ru</a><br><a href="policy/">Политика обработки данных</a></p></div>
   <nav aria-label="Справка"><p><a href="akt-skrytyh-rabot-aosr/">Акт скрытых работ (АОСР)</a><br><a href="ispolnitelnaya-dokumentaciya-elektromontazh/">ИД по электромонтажу</a><br><a href="pto-na-autsorse/">ПТО на аутсорсе</a><br><a href="reestr-ispolnitelnoy-dokumentacii/">Реестр ИД</a></p></nav>
 </div></footer>
 
-<script src="main.js?v=97"></script>
-<script src="visuals.js?v=140"></script>
+<script src="analytics.js?v=1"></script>
+<script src="main.js?v=launch-1"></script>
+<script src="visuals.js?v=launch-1"></script>
 </body>
 </html>
