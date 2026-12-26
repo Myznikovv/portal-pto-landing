@@ -115,17 +115,25 @@
     })
     panels.forEach(panel => {
       const scroller = panel.querySelector('.shot-scroll')
-      const hot = (n, on, bringIntoView = false) => panel.querySelectorAll(`.mark[data-m="${n}"]`).forEach(m => {
-        m.classList.toggle('is-hot', on)
-        if (!bringIntoView || !on || !scroller || scroller.scrollWidth <= scroller.clientWidth) return
-        const rect = m.getBoundingClientRect(), view = scroller.getBoundingClientRect()
+      const touch = matchMedia('(hover: none)').matches
+      let selectedMark = null
+      const activate = (n, bringIntoView = false) => {
+        panel.querySelectorAll('.mark').forEach(m => m.classList.toggle('is-hot', m.dataset.m === n))
+        panel.classList.toggle('is-pointing', n !== null)
+        const marker = n === null ? null : panel.querySelector(`.mark[data-m="${n}"]`)
+        if (!bringIntoView || !marker || !scroller || scroller.scrollWidth <= scroller.clientWidth) return
+        const rect = marker.getBoundingClientRect(), view = scroller.getBoundingClientRect()
         if (rect.left < view.left || rect.right > view.right) scroller.scrollTo({left:scroller.scrollLeft + rect.left - view.left + rect.width/2 - view.width/2, behavior:reduced?'auto':'smooth'})
-      })
+      }
       panel.querySelectorAll('.shot-legend li').forEach(li => {
         const n = li.dataset.m
-        for (const [ev, on] of [['mouseenter', true], ['mouseleave', false], ['focus', true], ['blur', false], ['click', true]]) li.addEventListener(ev, () => {
-          if (ev === 'click') panel.querySelectorAll('.mark').forEach(m=>m.classList.remove('is-hot'))
-          hot(n, on, ev === 'focus' || ev === 'click'); panel.classList.toggle('is-pointing', on)
+        li.addEventListener('mouseenter', () => activate(n))
+        li.addEventListener('mouseleave', () => activate(touch ? selectedMark : null))
+        li.addEventListener('focus', () => activate(n, true))
+        li.addEventListener('blur', () => activate(touch ? selectedMark : null))
+        li.addEventListener('click', () => {
+          if (touch) selectedMark = n
+          activate(n, true)
         })
       })
     })
