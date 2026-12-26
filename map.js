@@ -12,7 +12,7 @@ const OBJECTS = [
 ]
 // Ключ Яндекс Карт (developer.tech.yandex.ru, «JavaScript API и HTTP Геокодер»), ограничить доменом сайта.
 // Без ключа карта грузится только при локальном просмотре (localhost): на сайте ключ обязателен.
-const YANDEX_KEY = '5ddaa86c-1514-48c4-a40c-d870d96f2d33'
+const YANDEX_KEY = '407bebf4-6112-40a5-a025-66ae74c2f336'
 // Виды карты: [центр, масштаб]
 const MOSCOW = [[55.70, 37.60], 9], RUSSIA = [[61, 80], 3]
 const STORE = 'pto-map-objects'
@@ -59,19 +59,11 @@ const pins = new Map()
 let addressPin = null
 let mapAvailable = false
 const addressInput = $('#address-query'), addressButton = $('#address-find'), addressStatus = $('#address-status')
+const geocodeAddress = createYandexGeocoder(YANDEX_KEY)
 const addressSearch = createAddressSearch({
   async geocode(query) {
-    if (!mapAvailable || typeof ymaps.geocode !== 'function') throw new Error('Map unavailable')
-    let timer
-    const data = await Promise.race([
-      Promise.resolve(ymaps.geocode(query, {results: 1})),
-      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Geocoder timeout')), 15000) })
-    ]).finally(() => clearTimeout(timer))
-    const result = data.geoObjects.get(0)
-    if (!result) return null
-    const at = result.geometry.getCoordinates()
-    if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite)) return null
-    return {at, title: result.getAddressLine() || result.properties.get('text') || query}
+    if (!mapAvailable) throw new Error('Map unavailable')
+    return geocodeAddress(query)
   },
   show({at,title}) {
     addressPin = new ymaps.Placemark(at, {hintContent: esc(title)}, {preset:'islands#blueDotIcon', zIndex: 3000})
