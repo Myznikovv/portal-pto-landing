@@ -114,10 +114,19 @@
       tabs[next].focus(); show(next)
     })
     panels.forEach(panel => {
-      const hot = (n, on) => panel.querySelectorAll(`.mark[data-m="${n}"]`).forEach(m => m.classList.toggle('is-hot', on))
+      const scroller = panel.querySelector('.shot-scroll')
+      const hot = (n, on, bringIntoView = false) => panel.querySelectorAll(`.mark[data-m="${n}"]`).forEach(m => {
+        m.classList.toggle('is-hot', on)
+        if (!bringIntoView || !on || !scroller || scroller.scrollWidth <= scroller.clientWidth) return
+        const rect = m.getBoundingClientRect(), view = scroller.getBoundingClientRect()
+        if (rect.left < view.left || rect.right > view.right) scroller.scrollTo({left:scroller.scrollLeft + rect.left - view.left + rect.width/2 - view.width/2, behavior:reduced?'auto':'smooth'})
+      })
       panel.querySelectorAll('.shot-legend li').forEach(li => {
         const n = li.dataset.m
-        for (const [ev, on] of [['mouseenter', true], ['mouseleave', false], ['focus', true], ['blur', false]]) li.addEventListener(ev, () => { hot(n, on); panel.classList.toggle('is-pointing', on) })
+        for (const [ev, on] of [['mouseenter', true], ['mouseleave', false], ['focus', true], ['blur', false], ['click', true]]) li.addEventListener(ev, () => {
+          if (ev === 'click') panel.querySelectorAll('.mark').forEach(m=>m.classList.remove('is-hot'))
+          hot(n, on, ev === 'focus' || ev === 'click'); panel.classList.toggle('is-pointing', on)
+        })
       })
     })
   }

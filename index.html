@@ -477,31 +477,40 @@
   <h2 class="head2"><span class="sr-only">Как это выглядит в портале</span><span aria-hidden="true" class="display" data-scramble="Как это выглядит">Как это выглядит</span><span aria-hidden="true" class="display is-accent">в портале</span></h2>
   <p class="lead">Настоящие экраны портала на демонстрационной заявке. Наведите на пункт под кадром — подсветится место на экране.</p>
   <div class="browser" id="browser">
-    <div class="br-bar" aria-hidden="true"><i></i><i></i><i></i><span class="br-url">портал · Документы ПТО · заявка ДЕМО-01-ЭОМ</span><span class="br-demo">демо-данные</span></div>
+    <div class="br-bar" aria-hidden="true"><i></i><i></i><i></i><span class="br-url">портал · Документы ПТО · ДЕМО-01</span><span class="br-demo">демо-данные</span></div>
     <div class="br-tabs" role="tablist" aria-label="Экраны портала">
-      <button type="button" role="tab" id="br-t0" aria-controls="br-p0" aria-selected="true">Работы и материалы <small>смета → акт → работа → материал</small></button>
-      <button type="button" role="tab" id="br-t1" aria-controls="br-p1" aria-selected="false">Документы по заявке <small>весь комплект в одной строке</small></button>
+      <button type="button" role="tab" id="br-t0" aria-controls="br-p0" aria-selected="true">Работы и материалы <small>смета → АОСР → работы</small></button>
+      <button type="button" role="tab" id="br-t1" aria-controls="br-p1" aria-selected="false">Документы по заявке <small>исходные данные и ИД</small></button>
+      <button type="button" role="tab" id="br-t2" aria-controls="br-p2" aria-selected="false">Сборка комплекта <small>готовый PDF</small></button>
     </div>
     <div class="br-panel is-on" id="br-p0" role="tabpanel" aria-labelledby="br-t0">
-      <div class="shot-scroll"><div class="shot-img"><img src="assets/portal-editor.png" alt="Редактор «Работы и материалы» в портале: акт АОСР-1 со сроками, работой из сметы и материалом" width="1568" height="247" loading="lazy">
-        <i class="mark" data-m="1" style="--x: 14%; --y: 31%">1</i><i class="mark" data-m="2" style="--x: 14%; --y: 46%">2</i><i class="mark" data-m="3" style="--x: 14%; --y: 67%">3</i><i class="mark" data-m="4" style="--x: 14%; --y: 90%">4</i><i class="mark" data-m="5" style="--x: 83.5%; --y: 86%">5</i></div></div>
+      <div class="shot-scroll"><div class="shot-img"><img src="assets/portal-demo-works.png" alt="Редактор «Работы и материалы»: три АОСР, работы по смете, сроки и суммы в демонстрационной заявке" width="1600" height="820" loading="lazy" decoding="async">
+        <i class="mark" data-m="1" style="--x: 13%; --y: 16.7%">1</i><i class="mark" data-m="2" style="--x: 53%; --y: 16.7%">2</i><i class="mark" data-m="3" style="--x: 13%; --y: 23%">3</i><i class="mark" data-m="4" style="--x: 55%; --y: 23%">4</i><i class="mark" data-m="5" style="--x: 71%; --y: 23%">5</i></div></div>
       <ol class="shot-legend">
-        <li data-m="1" tabindex="0"><b>Акт АОСР</b> — раздел сметы, из которого собирается акт</li>
-        <li data-m="2" tabindex="0"><b>Сроки</b> — даты начала и окончания работ для акта</li>
-        <li data-m="3" tabindex="0"><b>Работа из сметы</b> — единица, количество и цена</li>
-        <li data-m="4" tabindex="0"><b>Материал к работе</b> — попадает в реестр материалов</li>
-        <li data-m="5" tabindex="0"><b>Фото и сертификат</b> — прикрепляются к материалу</li>
+        <li data-m="1" tabindex="0"><b>АОСР</b> — технологическая группа работ</li>
+        <li data-m="2" tabindex="0"><b>Сроки</b> — даты начала и окончания для акта</li>
+        <li data-m="3" tabindex="0"><b>Работы из сметы</b> — сохраняются внутри акта</li>
+        <li data-m="4" tabindex="0"><b>Объёмы</b> — единицы и количество</li>
+        <li data-m="5" tabindex="0"><b>Стоимость</b> — расчёт по работам сметы</li>
       </ol></div>
     <div class="br-panel" id="br-p1" role="tabpanel" aria-labelledby="br-t1">
-      <div class="shot-scroll"><div class="shot-img"><img src="assets/portal-documents.png" alt="Строка заявки в портале: ведомость работ, спецификация, сертификаты, архив КС, АОСР и кнопка «Скачать итоговый ИД»" width="1568" height="174" loading="lazy">
-        <i class="mark" data-m="1" style="--x: 18.6%; --y: 10%">1</i><i class="mark" data-m="2" style="--x: 32.4%; --y: 10%">2</i><i class="mark" data-m="3" style="--x: 46.2%; --y: 10%">3</i><i class="mark" data-m="4" style="--x: 60%; --y: 10%">4</i><i class="mark" data-m="5" style="--x: 73.8%; --y: 10%">5</i><i class="mark" data-m="6" style="--x: 86%; --y: 62%">6</i></div></div>
+      <div class="shot-scroll"><div class="shot-img"><img src="assets/portal-demo-documents.png" alt="Документы ПТО в портале: АОСР, проект производства работ, исходные данные, готовые материалы, AutoCAD и кнопка скачать итоговый ИД" width="1600" height="620" loading="lazy" decoding="async">
+        <i class="mark" data-m="1" style="--x: 8%; --y: 59%">1</i><i class="mark" data-m="2" style="--x: 24%; --y: 41%">2</i><i class="mark" data-m="3" style="--x: 49%; --y: 38%">3</i><i class="mark" data-m="4" style="--x: 49%; --y: 57.5%">4</i><i class="mark" data-m="5" style="--x: 74%; --y: 38%">5</i><i class="mark" data-m="6" style="--x: 86%; --y: 50.5%">6</i></div></div>
       <ol class="shot-legend">
-        <li data-m="1" tabindex="0"><b>Ведомость работ</b> и смета заявки</li>
-        <li data-m="2" tabindex="0"><b>Спецификация</b> материалов</li>
-        <li data-m="3" tabindex="0"><b>Сертификаты</b> одним файлом</li>
-        <li data-m="4" tabindex="0"><b>КС-2, КС-3, КС-6</b> — архив форм</li>
-        <li data-m="5" tabindex="0"><b>АОСР</b> — файл актов и версия в Excel</li>
-        <li data-m="6" tabindex="0"><b>Итоговый ИД</b> — весь комплект одним PDF</li>
+        <li data-m="1" tabindex="0"><b>История заявки</b> — просмотр изменений</li>
+        <li data-m="2" tabindex="0"><b>АОСР</b> — акты и версия Excel</li>
+        <li data-m="3" tabindex="0"><b>Исходные данные</b> — файлы заказчика</li>
+        <li data-m="4" tabindex="0"><b>Обработать данные</b> — предложения для ручной проверки</li>
+        <li data-m="5" tabindex="0"><b>AutoCAD</b> — хранение редактируемых исходников</li>
+        <li data-m="6" tabindex="0"><b>Итоговый ИД</b> — один PDF-комплект</li>
+      </ol></div>
+    <div class="br-panel" id="br-p2" role="tabpanel" aria-labelledby="br-t2">
+      <div class="shot-scroll"><div class="shot-img"><img src="assets/portal-demo-id-download.png" alt="Диалог портала «Скачать итоговый ИД» с выбором комплекта с ведомостью или без ведомости" width="1600" height="620" loading="lazy" decoding="async">
+        <i class="mark" data-m="1" style="--x: 36.3%; --y: 50%">1</i><i class="mark" data-m="2" style="--x: 50%; --y: 58%">2</i><i class="mark" data-m="3" style="--x: 63.5%; --y: 58%">3</i></div></div>
+      <ol class="shot-legend">
+        <li data-m="1" tabindex="0"><b>Собрать комплект</b> — выбираете состав итогового PDF</li>
+        <li data-m="2" tabindex="0"><b>Без ведомости</b> — только необходимые документы ИД</li>
+        <li data-m="3" tabindex="0"><b>С ведомостью</b> — добавить подсчёт выполненных работ</li>
       </ol></div>
   </div>
 </div></section>
@@ -606,8 +615,8 @@
   <nav aria-label="Справка"><p><a href="akt-skrytyh-rabot-aosr/">Акт скрытых работ (АОСР)</a><br><a href="ispolnitelnaya-dokumentaciya-elektromontazh/">ИД по электромонтажу</a><br><a href="pto-na-autsorse/">ПТО на аутсорсе</a><br><a href="reestr-ispolnitelnoy-dokumentacii/">Реестр ИД</a></p></nav>
 </div></footer>
 
-<script src="analytics.js?v=1"></script>
+<script src="analytics.js?v=2"></script>
 <script src="main.js?v=launch-1"></script>
-<script src="visuals.js?v=launch-1"></script>
+<script src="visuals.js?v=launch-2"></script>
 </body>
 </html>

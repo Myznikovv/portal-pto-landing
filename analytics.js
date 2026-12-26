@@ -1,6 +1,6 @@
 // Аналитика и атрибуция. Номер счётчика подставляется только после проверки владения.
 ;(() => {
-  const COUNTER_ID = null
+  const COUNTER_ID = 115854962
   const allowed = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']
   const goals = new Set(['lead_success','phone_click','email_click','map_open','estimate_attach','lead_cta'])
   const choiceKey = 'pto-analytics-choice-v1', utmKey = 'pto-utm-v1'
@@ -37,7 +37,7 @@
     window.ym.l = Date.now()
     const script = document.createElement('script')
     script.async = true
-    script.src = 'https://mc.yandex.ru/metrika/tag.js'
+    script.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + COUNTER_ID
     document.head.appendChild(script)
     // Никаких записей форм/вебвизора, автоматически передаваемых контактов или полных параметров URL.
     window.ym(COUNTER_ID,'init',{defer:true,webvisor:false,clickmap:false,trackLinks:false,accurateTrackBounce:true})
