@@ -3,40 +3,31 @@
 .nav a[aria-current='page'] { color: var(--link); }
 .map-app { display: grid; grid-template-columns: minmax(0, 1fr) var(--card-max); height: 100vh; height: 100dvh; padding-top: var(--header); }
 .map-stage { position: relative; min-height: 0; overflow: hidden; border-right: var(--bw-strong) solid var(--ink); }
-#map { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
-#map.is-dragging { cursor: grabbing; }
-.m-ground { fill: var(--paper); }
-.m-grid { fill: none; stroke: var(--line); stroke-width: 1; opacity: 0.5; }
-.m-hatch { stroke: var(--ink); stroke-width: 1; opacity: 0.28; }
-.m-water { fill: var(--link-soft); stroke: var(--link); stroke-width: 1; }
-.m-park { fill: var(--ok-soft); stroke: var(--line); stroke-width: 1; }
-.m-road-edge path { fill: none; stroke: var(--line); stroke-width: 42; }
-.m-road path { fill: none; stroke: var(--bg); stroke-width: 38; }
-.m-street { fill: var(--muted); font: var(--fs-14) var(--font-mono); }
-.m-north circle { fill: var(--card); stroke: var(--ink); stroke-width: 1; }
-.m-north path { fill: var(--ink); }
-.m-north text { fill: var(--ink); font: 600 var(--fs-16) var(--font-mono); text-anchor: middle; }
+.map-stage { isolation: isolate; }
+#map { position: absolute; inset: 0; background: var(--paper); }
+#map.is-placing { cursor: crosshair; }
+.map-off { padding: var(--s-64) var(--s-24); color: var(--muted); text-align: center; }
 
-/* Здание: контур на чертеже, оси — у выбранного, флажок — статус комплекта */
-.obj { cursor: pointer; outline: none; --state: var(--muted); }
-.obj.is-ready { --state: var(--ok); }
-.obj.is-progress { --state: var(--warn); }
-.obj .body { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
-.obj .shade { fill: url(#p-hatch); }
-.obj .axes { stroke: var(--link); stroke-width: 1; stroke-dasharray: 14 4 3 4; fill: none; opacity: 0; transition: opacity var(--t-base) var(--ease); }
-.obj .pole { stroke: var(--ink); stroke-width: 2; }
-.obj .flag { fill: var(--state); }
-.obj .plate { fill: var(--card); stroke: var(--line); stroke-width: 1; }
-.obj .name { fill: var(--ink); font: 700 var(--fs-16) var(--font-head); }
-.obj .state { fill: var(--state); font: 600 var(--fs-12) var(--font-body); }
-.obj:focus-visible .body, .obj.is-selected .body { stroke: var(--link); stroke-width: 4; }
-.obj.is-selected .axes { opacity: 1; }
-@media (hover: hover) and (pointer: fine) { .obj:hover .body { fill: var(--link-soft); } }
+/* Метка объекта: флажок цвета статуса на белой основе */
+.pin { --state: var(--muted); }
+.pin.is-ready { --state: var(--ok); }
+.pin.is-progress { --state: var(--warn); }
+.pin svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pin .pole { stroke: var(--ink); stroke-width: 3; }
+.pin .flag { fill: var(--state); stroke: var(--card); stroke-width: 2; }
+.pin .foot { fill: var(--card); stroke: var(--ink); stroke-width: 3; }
+.pin.is-selected .foot { fill: var(--link); stroke: var(--card); }
+.leaflet-tooltip.pin-name { border: var(--bw) solid var(--line); border-radius: var(--r-sm); color: var(--ink); font: 700 var(--fs-12) var(--font-head); }
 
-.map-tools { position: absolute; left: var(--s-16); bottom: var(--s-16); display: flex; gap: var(--s-8); }
-.map-tools .btn { min-width: var(--tap); padding-inline: var(--s-16); }
-.map-demo { position: absolute; left: var(--s-16); top: var(--s-12); margin: 0; padding: var(--s-4) var(--s-12); background: var(--card);
+.map-demo { position: absolute; right: var(--s-12); top: var(--s-12); z-index: 1000; margin: 0; padding: var(--s-4) var(--s-12); background: var(--card);
   border: var(--bw) solid var(--line); border-radius: var(--r-sm); color: var(--muted); font-size: var(--fs-12); }
+.map-views { position: absolute; left: var(--s-12); bottom: var(--s-24); z-index: 1000; display: flex; flex-wrap: wrap; gap: var(--s-8); }
+
+.map-form { display: grid; gap: var(--s-12); margin-top: var(--s-16); }
+.map-form label { display: grid; gap: var(--s-4); color: var(--muted); font-size: var(--fs-14); }
+.map-form input, .map-form select { min-height: var(--tap); padding: var(--s-8) var(--s-12); border: var(--bw) solid var(--line); border-radius: var(--r-sm);
+  color: var(--ink); background: var(--card); font: var(--fs-16) var(--font-body); }
+.map-add { margin-top: var(--s-24); width: 100%; }
 
 .map-panel { overflow-y: auto; padding: var(--s-24); background: var(--card); }
 .map-panel h1 { font-size: var(--fs-24); }
@@ -82,7 +73,6 @@
   .map-panel { overflow: visible; }
   .doc { padding: var(--s-16); }
 }
-@media (prefers-reduced-motion: reduce) { .obj .axes { transition: none; } }
 @media print {
   body > :not(#print-root) { display: none !important; }
   #print-root { display: block; }

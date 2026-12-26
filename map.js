@@ -1,13 +1,23 @@
-// Карта объектов. Все объекты, адреса и документы вымышлены.
-// Настоящие точки: поменять x, y здания. Настоящий файл комплекта: добавить документу file: 'assets/karta/….pdf'.
+// Карта объектов. Все объекты и документы вымышлены.
+// Постоянный объект: строка в OBJECTS с координатами [широта, долгота]. Настоящий файл комплекта: добавить документу file: 'assets/karta/….pdf'.
+// Метки, поставленные кнопкой «Поставить объект», хранятся только в этом браузере.
 const OBJECTS = [
-  { id: 'school', name: 'Школа на 550 мест', place: 'Проектная улица, участок 1', x: 190, y: 190, w: 250, h: 110, shape: 'u', ready: 'all' },
-  { id: 'kinder', name: 'Детский сад', place: 'Проектная улица, участок 4', x: 600, y: 180, w: 160, h: 100, shape: 'l', ready: 5 },
-  { id: 'house', name: 'Жилой дом, корпус 1', place: 'Сметный переулок, участок 2', x: 640, y: 530, w: 220, h: 80, shape: 'bar', ready: 3 },
-  { id: 'clinic', name: 'Поликлиника', place: 'Сметный переулок, участок 7', x: 1010, y: 450, w: 180, h: 110, shape: 'l', ready: 2 },
-  { id: 'sport', name: 'Спортивный комплекс', place: 'Монтажный проезд, участок 3', x: 230, y: 520, w: 170, h: 100, shape: 'bar', ready: 0 },
-  { id: 'boiler', name: 'Котельная', place: 'Монтажный проезд, участок 9', x: 985, y: 170, w: 110, h: 80, shape: 'bar', ready: 0 }
+  { id: 'school', name: 'Школа на 550 мест', place: 'Москва, северо-запад', at: [55.826, 37.425], ready: 'all' },
+  { id: 'kinder', name: 'Детский сад', place: 'Мытищи', at: [55.915, 37.755], ready: 5 },
+  { id: 'house', name: 'Жилой дом, корпус 1', place: 'Балашиха', at: [55.797, 37.945], ready: 3 },
+  { id: 'clinic', name: 'Поликлиника', place: 'Подольск', at: [55.428, 37.548], ready: 2 },
+  { id: 'sport', name: 'Спортивный комплекс', place: 'Одинцово', at: [55.676, 37.280], ready: 0 },
+  { id: 'boiler', name: 'Котельная', place: 'Химки', at: [55.892, 37.410], ready: 0 },
+  { id: 'samara', name: 'Торговый центр', place: 'Самара', at: [53.212, 50.178], ready: 4 },
+  { id: 'spb', name: 'Бизнес-центр', place: 'Санкт-Петербург', at: [59.931, 30.335], ready: 'all' }
 ]
+// Виды карты: [центр, масштаб]
+const MOSCOW = [[55.68, 37.62], 9], RUSSIA = [[60, 75], 3]
+const STORE = 'pto-map-objects'
+const own = (() => { try { return JSON.parse(localStorage.getItem(STORE)) ?? [] } catch { return [] } })()
+const all = () => [...OBJECTS, ...own]
+const esc = text => String(text).replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`)
+
 const DOCS = [
   { id: 'registry', group: 'Реестр', name: 'Реестр исполнительной документации' },
   { id: 'aosr1', group: 'Акты скрытых работ', name: 'АОСР № 1. Крепление кабельных лотков' },
@@ -64,73 +74,76 @@ const sheetHtml = (object, doc) => `<article class="doc">${BODY[doc.id](object)}
   <div class="titleblock"><div class="k">Объект</div><div>${object.name}</div><div class="k">Комплект</div><div>ДЕМО-ЭОМ</div><div class="k">Образец, не является документом</div><div>демо</div></div></article>`
 
 // ── Карта ──
-const outline = ({ w, h, shape }) => shape === 'u' ? `M0 0H${w}V${h}H${w * 0.72}V${h * 0.45}H${w * 0.28}V${h}H0Z`
-  : shape === 'l' ? `M0 0H${w}V${h * 0.55}H${w * 0.5}V${h}H0Z` : `M0 0H${w}V${h}H0Z`
-const svg = $('#map')
-$('#objects').innerHTML = OBJECTS.map(object => {
-  const { x, y, w, h } = object, current = state(object)
-  const plate = Math.max(object.name.length * 9.4, current.word.length * 7) + 20
-  return `<g class="obj is-${current.key}" data-id="${object.id}" tabindex="0" role="button" aria-label="${object.name}. ${current.word}" transform="translate(${x - w / 2} ${y - h / 2})">
-    <path class="axes" d="M-24 ${h / 2}H${w + 24} M${w / 2} -24V${h + 24}"/>
-    <path class="body" d="${outline(object)}"/><path class="shade" d="${outline(object)}"/>
-    <path class="pole" d="M14 6V-44"/><path class="flag" d="M15 -44H44L36 -35 44 -26H15Z"/>
-    <rect class="plate" x="${(w - plate) / 2}" y="${h + 10}" width="${plate}" height="42" rx="4"/>
-    <text class="name" x="${w / 2}" y="${h + 29}" text-anchor="middle">${object.name}</text>
-    <text class="state" x="${w / 2}" y="${h + 45}" text-anchor="middle">${current.word}</text></g>`
-}).join('')
+const panel = $('#panel')
+const viewer = $('#viewer')
+let selected = null, placing = false, draft = null
+const map = window.L ? L.map('map', { zoomSnap: 0.5 }) : null
+const pins = new Map()
 
-const HOME = [0, 0, 1200, 800]
-let view = [...HOME], frame = 0
-const apply = () => svg.setAttribute('viewBox', view.join(' '))
-function moveTo(target) {
-  cancelAnimationFrame(frame)
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { view = target; return apply() }
-  const from = [...view], started = performance.now()
-  const step = now => {
-    const t = Math.min(1, (now - started) / 500), eased = 1 - (1 - t) ** 3
-    view = from.map((value, index) => value + (target[index] - value) * eased)
-    apply()
-    if (t < 1) frame = requestAnimationFrame(step)
-  }
-  frame = requestAnimationFrame(step)
+if (map) {
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map)
+  map.on('click', event => { if (!placing) return; draft = [event.latlng.lat, event.latlng.lng]; setPlacing(false); render() })
+} else $('#map').innerHTML = '<p class="map-off">Карта не загрузилась: нет соединения. Объекты доступны в списке.</p>'
+
+const icon = object => L.divIcon({
+  className: `pin is-${state(object).key}`, iconSize: [32, 42], iconAnchor: [8, 38], tooltipAnchor: [20, -22],
+  html: '<svg viewBox="0 0 32 42" aria-hidden="true"><path class="pole" d="M8 38V4"/><path class="flag" d="M9 4H31L25 11.5 31 19H9Z"/><circle class="foot" cx="8" cy="38" r="4"/></svg>'
+})
+function addPin(object) {
+  if (!map) return
+  const pin = L.marker(object.at, { icon: icon(object), title: `${object.name}. ${state(object).word}`, riseOnHover: true })
+    .bindTooltip(esc(object.name), { permanent: true, direction: 'right', className: 'pin-name' })
+    .on('click', () => select(object.id)).addTo(map)
+  pins.set(object.id, pin)
 }
-const zoom = factor => {
-  const width = Math.min(1800, Math.max(360, view[2] * factor)), height = width * view[3] / view[2]
-  moveTo([view[0] + (view[2] - width) / 2, view[1] + (view[3] - height) / 2, width, height])
-}
+const show = ([center, zoom]) => map?.setView(center, zoom)
+function setPlacing(value) { placing = value; $('#map').classList.toggle('is-placing', value) }
 
 // ── Панель ──
-const panel = $('#panel')
-let selected = null
 const row = (attribute, label, badge = '', extra = '') => `<li><button type="button" class="map-row" ${attribute} ${extra}><span>${label}</span>${badge}</button></li>`
+const badge = object => `<span class="badge ${state(object).badge}">${state(object).word}</span>`
 function render() {
-  document.querySelectorAll('.obj').forEach(node => node.classList.toggle('is-selected', node.dataset.id === selected?.id))
+  pins.forEach((pin, id) => pin.getElement()?.classList.toggle('is-selected', id === selected?.id))
+  if (draft) {
+    panel.innerHTML = `<h1>Новый объект</h1><form class="map-form" id="add">
+      <label>Название<input name="name" required maxlength="60" autocomplete="off"></label>
+      <label>Адрес или город<input name="place" maxlength="80" autocomplete="off"></label>
+      <label>Комплект<select name="ready"><option value="all">Готов</option><option value="5">Собирается</option><option value="0">Не начат</option></select></label>
+      <button class="btn btn-cta">Сохранить объект</button><button type="button" class="btn btn-ghost" data-cancel>Отмена</button></form>`
+    return panel.querySelector('input').focus()
+  }
   if (!selected) {
-    const done = OBJECTS.filter(object => object.ready === 'all').length
-    panel.innerHTML = `<h1>Карта объектов</h1><p>Выберите здание на плане или в списке, чтобы открыть его документы.</p>
-      <p class="map-sum">Объектов: ${OBJECTS.length}. Комплект готов: ${done}.</p>
-      <ul class="map-list">${OBJECTS.map(object => row(`data-open="${object.id}"`, object.name, `<span class="badge ${state(object).badge}">${state(object).word}</span>`)).join('')}</ul>`
+    const done = all().filter(object => object.ready === 'all').length
+    panel.innerHTML = `<h1>Карта объектов</h1><p>${placing ? 'Щёлкните по месту на карте, где стоит объект.' : 'Выберите метку на карте или объект в списке, чтобы открыть документы.'}</p>
+      <p class="map-sum">Объектов: ${all().length}. Комплект готов: ${done}.</p>
+      <ul class="map-list">${all().map(object => row(`data-open="${object.id}"`, esc(object.name), badge(object))).join('')}</ul>
+      ${map ? `<button type="button" class="btn btn-ghost map-add" ${placing ? 'data-cancel>Отмена' : 'data-place>Поставить объект на карту'}</button>` : ''}`
     return
   }
   const groups = [...new Set(DOCS.map(doc => doc.group))]
   panel.innerHTML = `<button type="button" class="btn btn-ghost map-back" data-back>Все объекты</button>
-    <h1>${selected.name}</h1><p class="map-sum">${selected.place}. Электромонтажные работы.</p>
-    <p><span class="badge ${state(selected).badge}">${state(selected).word}</span></p>
+    <h1>${esc(selected.name)}</h1><p class="map-sum">${selected.place ? esc(selected.place) + '. ' : ''}Электромонтажные работы.</p>
+    <p>${badge(selected)}</p>
     ${groups.map(group => `<h2 class="map-group">${group}</h2><ul class="map-list">${DOCS.map((doc, index) => doc.group !== group ? ''
-      : index < readyCount(selected) ? row(`data-doc="${doc.id}"`, doc.name) : row('', doc.name, '<span class="badge badge-none">нет</span>', 'disabled')).join('')}</ul>`).join('')}`
+      : index < readyCount(selected) ? row(`data-doc="${doc.id}"`, doc.name) : row('', doc.name, '<span class="badge badge-none">нет</span>', 'disabled')).join('')}</ul>`).join('')}
+    ${own.includes(selected) ? '<button type="button" class="btn btn-ghost map-add" data-remove>Убрать объект с карты</button>' : ''}`
 }
 function select(id) {
-  selected = OBJECTS.find(object => object.id === id) ?? null
+  selected = all().find(object => object.id === id) ?? null
+  draft = null
+  setPlacing(false)
   render()
   panel.scrollTop = 0
-  moveTo(selected ? [selected.x - 420, selected.y - 280, 840, 560] : [...HOME])
+  if (!selected) return
+  map?.flyTo(selected.at, Math.max(map.getZoom(), 13), { duration: 0.8 })
+  if (matchMedia('(max-width: 860px)').matches) panel.scrollIntoView()
 }
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(own)) } catch { /* без хранилища метка живёт до перезагрузки */ } }
 
-const viewer = $('#viewer')
 function openDoc(id) {
   const doc = DOCS.find(item => item.id === id)
   if (doc.file) return window.open('../' + doc.file, '_blank', 'noopener')
-  $('#viewer-body').innerHTML = sheetHtml(selected, doc)
+  $('#viewer-body').innerHTML = sheetHtml({ ...selected, name: esc(selected.name), place: esc(selected.place) }, doc)
   viewer.showModal()
 }
 panel.addEventListener('click', event => {
@@ -139,33 +152,26 @@ panel.addEventListener('click', event => {
   if (button.dataset.open) select(button.dataset.open)
   else if (button.dataset.doc) openDoc(button.dataset.doc)
   else if ('back' in button.dataset) select(null)
+  else if ('place' in button.dataset) { setPlacing(true); render(); if (matchMedia('(max-width: 860px)').matches) $('#map').scrollIntoView() }
+  else if ('cancel' in button.dataset) select(null)
+  else if ('remove' in button.dataset) {
+    pins.get(selected.id)?.remove(); pins.delete(selected.id)
+    own.splice(own.indexOf(selected), 1); save(); select(null)
+  }
 })
+panel.addEventListener('submit', event => {
+  event.preventDefault()
+  const form = new FormData(event.target), name = String(form.get('name')).trim()
+  if (!name) return
+  const ready = form.get('ready')
+  const object = { id: 'own' + Date.now(), name, place: String(form.get('place')).trim(), at: draft, ready: ready === 'all' ? 'all' : Number(ready) }
+  own.push(object); save(); addPin(object); select(object.id)
+})
+$('#moscow').addEventListener('click', () => { select(null); show(MOSCOW) })
+$('#russia').addEventListener('click', () => { select(null); show(RUSSIA) })
 $('#close').addEventListener('click', () => viewer.close())
 viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close() })
 $('#print').addEventListener('click', () => { $('#print-root').innerHTML = $('#viewer-body').innerHTML; window.print() })
-
-// Перетаскивание плана; щелчок по зданию — только если план не тащили
-let drag = null, dragged = false
-svg.addEventListener('pointerdown', event => { drag = { x: event.clientX, y: event.clientY }; dragged = false })
-window.addEventListener('pointermove', event => {
-  if (!drag) return
-  const dx = event.clientX - drag.x, dy = event.clientY - drag.y
-  if (!dragged && Math.hypot(dx, dy) < 5) return
-  dragged = true
-  cancelAnimationFrame(frame)
-  svg.classList.add('is-dragging')
-  const scale = Math.max(view[2] / svg.clientWidth, view[3] / svg.clientHeight)
-  view = [view[0] - dx * scale, view[1] - dy * scale, view[2], view[3]]
-  drag = { x: event.clientX, y: event.clientY }
-  apply()
-})
-window.addEventListener('pointerup', () => { drag = null; svg.classList.remove('is-dragging') })
-svg.addEventListener('click', event => { const object = event.target.closest('.obj'); if (object && !dragged) select(object.dataset.id) })
-svg.addEventListener('keydown', event => {
-  const object = event.target.closest('.obj')
-  if (object && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); select(object.dataset.id) }
-})
-svg.addEventListener('wheel', event => { event.preventDefault(); zoom(event.deltaY > 0 ? 1.12 : 0.89) }, { passive: false })
-document.querySelectorAll('[data-zoom]').forEach(button => button.addEventListener('click', () =>
-  button.dataset.zoom === 'all' ? select(null) : zoom(button.dataset.zoom === 'in' ? 0.75 : 1.33)))
+all().forEach(addPin)
+show(MOSCOW)
 render()
