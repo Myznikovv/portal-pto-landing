@@ -56,6 +56,35 @@ let map = null, PinLayout = null
 let featured = OBJECTS[0]
 let selected = null, placing = false, draft = null, filter = 'all', reading = -1, zoom = 1, shown = ''
 const pins = new Map()
+let addressPin = null
+let mapAvailable = false
+const addressInput = $('#address-query'), addressButton = $('#address-find'), addressStatus = $('#address-status')
+const addressSearch = createAddressSearch({
+  async geocode(query) {
+    if (!mapAvailable || typeof ymaps.geocode !== 'function') throw new Error('Map unavailable')
+    let timer
+    const data = await Promise.race([
+      Promise.resolve(ymaps.geocode(query, {results: 1})),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Geocoder timeout')), 15000) })
+    ]).finally(() => clearTimeout(timer))
+    const result = data.geoObjects.get(0)
+    if (!result) return null
+    const at = result.geometry.getCoordinates()
+    if (!Array.isArray(at) || at.length !== 2 || !at.every(Number.isFinite)) return null
+    return {at, title: result.getAddressLine() || result.properties.get('text') || query}
+  },
+  show({at,title}) {
+    addressPin = new ymaps.Placemark(at, {hintContent: esc(title)}, {preset:'islands#blueDotIcon', zIndex: 3000})
+    map.geoObjects.add(addressPin)
+    map.setCenter(at, 16, {duration: 500, useMapMargin: true})
+    document.querySelectorAll('.map-views .chip').forEach(chip => chip.setAttribute('aria-pressed', 'false'))
+  },
+  remove() { if (addressPin) { map?.geoObjects.remove(addressPin); addressPin = null } },
+  status(message) { addressStatus.textContent = message },
+  busy(value) { addressButton.disabled = value; addressButton.textContent = value ? 'Поиск…' : 'Найти' }
+})
+$('#address-search').addEventListener('submit', event => { event.preventDefault(); addressSearch.find(addressInput.value) })
+$('#address-clear').addEventListener('click', () => { addressInput.value = ''; addressSearch.clear(); addressInput.focus() })
 
 const pinData = object => ({ name: object.place || object.name, count: readyCount(object), part: readyCount(object) / DOCS.length,
   css: `is-${state(object).key}${object.id === featured?.id ? ' is-selected' : ''}` })
@@ -91,6 +120,7 @@ function startMap() {
   map.events.add('boundschange', () => stage.classList.toggle('is-far', map.getZoom() < 8))
   all().forEach(addPin)
   show(MOSCOW)
+  mapAvailable = true
   render()
 }
 const noMap = () => { stage.innerHTML = '<p class="map-off">Карта не загрузилась. Объекты и документы доступны в панели.</p>' }
@@ -118,6 +148,7 @@ function renderFeatured() {
     '<button type="button" class="btn btn-cta wide" data-open-featured>Посмотреть комплект <span aria-hidden="true">→</span></button></div>'
 }
 function selectObject(id, scroll = false) {
+  addressSearch.clear()
   const object = all().find(item => item.id === id)
   if (!object) return
   featured = object
@@ -221,6 +252,7 @@ function renderReader() {
     </div>`
 }
 function view(button, place) {
+  addressSearch.clear()
   filter = 'all'
   render()
   show(place)

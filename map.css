@@ -250,3 +250,23 @@
   .map-legend { max-width: calc(100% - var(--s-24)); gap: var(--s-8); }
 }
 .pin-name { max-width: calc(var(--s-128) + var(--s-32)); overflow: hidden; text-overflow: ellipsis; }
+
+/* Search is outside the map canvas, so the scale buttons and provider controls remain unobstructed. */
+.atlas-map-column { display: flex; flex-direction: column; gap: var(--s-8); min-width: 0; }
+.atlas-map-column .map-stage { flex: 1; }
+.address-search { display: grid; gap: var(--s-8); padding: var(--s-12); border: var(--bw) solid var(--line); border-radius: var(--r-lg); background: var(--card); }
+.address-search label { color: var(--ink); font-size: var(--fs-14); font-weight: 600; }
+.address-search-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: var(--s-8); }
+.address-search input { width: 100%; min-width: 0; padding: var(--s-8) var(--s-12); min-height: var(--tap); border: var(--bw) solid var(--line); border-radius: var(--r-md); color: var(--ink); background: var(--card); font: var(--fs-16) var(--font-body); }
+.address-search .btn { padding-inline: var(--s-12); min-height: var(--tap); white-space: nowrap; }
+.address-search :focus-visible { outline: var(--bw-strong) solid var(--link); outline-offset: var(--bw-strong); }
+.address-search .btn[disabled] { opacity: .6; cursor: wait; }
+.address-status { margin: 0; color: var(--text); font-size: var(--fs-14); overflow-wrap: anywhere; }
+.address-status:empty { display: none; }
+@media (max-width: 420px) {
+  .address-search-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .address-search input { grid-column: 1 / -1; }
+  .address-search .btn { justify-content: center; }
+}
+
+.address-provider { margin: 0; color: var(--muted); font-size: var(--fs-12); }

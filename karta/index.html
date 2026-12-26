@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="../design/tokens.css">
 <link rel="stylesheet" href="../design/components.css">
 <link rel="stylesheet" href="../site.css?v=launch-1">
-<link rel="stylesheet" href="../map.css?v=photos-1">
+<link rel="stylesheet" href="../map.css?v=address-1">
 </head>
 <body class="map-page">
 <div class="head"><div class="container">
@@ -28,6 +28,17 @@
   <header class="atlas-heading"><div><p class="atlas-eyebrow">Портал ПТО · Исполнительная документация</p><h1>Карта объектов</h1><p class="atlas-demo">Демонстрационные данные · фотографии иллюстрируют типы объектов</p></div><a class="btn btn-ghost atlas-back" href="../">← О портале</a></header>
   <div class="atlas-metrics" id="total" aria-live="polite"></div>
   <div class="atlas-grid">
+    <div class="atlas-map-column">
+    <form class="address-search" id="address-search" role="search" aria-label="Поиск по адресу">
+      <label for="address-query">Поиск по адресу</label>
+      <div class="address-search-row">
+        <input id="address-query" type="text" placeholder="Город, улица, дом" maxlength="250" autocomplete="off" enterkeyhint="search" class="ym-disable-keys" aria-describedby="address-provider address-status">
+        <button class="btn btn-cta" type="submit" id="address-find">Найти</button>
+        <button class="btn btn-ghost" type="button" id="address-clear">Очистить</button>
+      </div>
+      <p class="address-provider" id="address-provider">Поиск через Яндекс Карты</p>
+      <p class="address-status" id="address-status" role="status" aria-live="polite"></p>
+    </form>
     <section class="map-stage" aria-label="Карта объектов">
       <div id="map"></div>
       <div class="map-views" role="group" aria-label="Масштаб карты">
@@ -36,6 +47,7 @@
       </div>
       <div class="map-legend" aria-label="Статусы объектов"><span class="is-ready"><i></i> Готов</span><span class="is-progress"><i></i> В работе</span><span class="is-none"><i></i> Не начат</span></div>
     </section>
+    </div>
     <aside class="atlas-spotlight" id="spotlight" aria-live="polite" aria-label="Выбранный объект"></aside>
   </div>
   <section class="atlas-catalogue" aria-label="Все объекты">
@@ -49,7 +61,8 @@
   <div class="desk-main" id="desk-main" tabindex="-1"></div>
 </dialog>
 <iframe class="printer" id="printer" title="Печать" tabindex="-1" aria-hidden="true"></iframe>
-<script src="../map.js?v=photos-1"></script>
+<script src="../map-address-search.js?v=1"></script>
+<script src="../map.js?v=address-1"></script>
 <script src="../analytics.js?v=2"></script>
 </body>
 </html>
