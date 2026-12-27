@@ -42,9 +42,10 @@ const state = object => object.ready === 'all' ? { key: 'ready', word: 'Комп
 
 // Листы и PDF лежат в assets/karta/. У своих меток — общий комплект «Пример».
 const folder = object => OBJECTS.includes(object) ? object.id : 'primer'
-const pdf = (object, doc) => `../assets/karta/${folder(object)}/${doc?.id ?? 'komplekt'}.pdf`
-const sheet = (object, doc) => `../assets/karta/${folder(object)}/${doc.id}.html`
-const image = (object, doc, number) => `../assets/karta/${folder(object)}/pages/${doc.id}${number ? '-' + number : ''}.jpg`
+const docPageCount = (object, doc) => doc.id === 'registry' && ['p1','p2','p8','primer'].includes(folder(object)) ? 2 : doc.pages
+const pdf = (object, doc) => `../assets/karta/${folder(object)}/${doc?.id ?? 'komplekt'}.pdf${!doc || doc.id==='registry' ? '?v=portal-2' : ''}`
+const sheet = (object, doc) => `../assets/karta/${folder(object)}/${doc.id}.html${doc.id==='registry' ? '?v=portal-2' : ''}`
+const image = (object, doc, number) => `../assets/karta/${folder(object)}/pages/${doc.id}${number ? '-' + number : ''}.jpg${doc.id==='registry' ? '?v=portal-2' : ''}`
 const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many
 const leaves = n => `${n} ${plural(n, 'лист', 'листа', 'листов')}`
 const saveAs = (object, doc) => esc(`${object.name}. ${doc ? doc.name.replace(/\.$/, '') : 'Комплект документов'}.pdf`)
@@ -230,8 +231,8 @@ function renderTable(deal) {
     ? `<li class="paper is-missing" style="--n:${order++}"><span class="paper-face ${doc.wide ? 'is-wide' : ''}">Ещё не оформлен</span><strong>${doc.name}</strong></li>`
     : `<li class="paper" style="--n:${order++}">
         <button type="button" class="paper-open" data-go="${selected.id}/${doc.id}">
-          <span class="paper-face ${doc.wide ? 'is-wide' : ''} ${doc.pages > 1 ? 'is-stack' : ''}"><img src="${image(selected, doc)}" alt="" loading="lazy"></span>
-          <strong>${doc.name}</strong><small>${leaves(doc.pages)}</small></button>
+          <span class="paper-face ${doc.wide ? 'is-wide' : ''} ${docPageCount(selected, doc) > 1 ? 'is-stack' : ''}"><img src="${image(selected, doc)}" alt="" loading="lazy"></span>
+          <strong>${doc.name}</strong><small>${leaves(docPageCount(selected, doc))}</small></button>
         <a class="paper-get" href="${pdf(selected, doc)}" download="${saveAs(selected, doc)}" aria-label="Скачать PDF: ${doc.name}" title="Скачать PDF">↓</a></li>`).join('')}</ul></section>`).join('')
 }
 function renderReader() {
@@ -239,15 +240,15 @@ function renderReader() {
   main.className = 'desk-main is-reader'
   main.innerHTML = `<header class="reader-bar">
       <button type="button" class="chip" data-go="${selected.id}">‹ Все листы</button>
-      <p><strong>${doc.name}</strong><small>${leaves(doc.pages)}</small></p>
+      <p><strong>${doc.name}</strong><small>${leaves(docPageCount(selected, doc))}</small></p>
       <div class="reader-tools">
         <button type="button" class="chip" data-zoom="-1" aria-label="Мельче" ${zoom === 0 ? 'disabled' : ''}>−</button>
         <button type="button" class="chip" data-zoom="1" aria-label="Крупнее" ${zoom === 2 ? 'disabled' : ''}>+</button>
         <button type="button" class="chip" data-print>Распечатать</button>
         <a class="btn btn-cta" href="${pdf(selected, doc)}" download="${saveAs(selected, doc)}">Скачать PDF</a>
       </div></header>
-    <div class="pages zoom-${zoom} ${doc.wide ? 'is-wide' : ''}">${Array.from({ length: doc.pages }, (_, n) =>
-      `<figure><img src="${image(selected, doc, n + 1)}" alt="${doc.name}, лист ${n + 1}" ${n ? 'loading="lazy"' : ''}><figcaption>${n + 1} из ${doc.pages}</figcaption></figure>`).join('')}</div>
+    <div class="pages zoom-${zoom} ${doc.wide ? 'is-wide' : ''}">${Array.from({ length: docPageCount(selected, doc) }, (_, n) =>
+      `<figure><img src="${image(selected, doc, n + 1)}" alt="${doc.name}, лист ${n + 1}" ${n ? 'loading="lazy"' : ''}><figcaption>${n + 1} из ${docPageCount(selected, doc)}</figcaption></figure>`).join('')}</div>
     <div class="reader-next">
       ${reading > 0 ? `<button type="button" class="chip" data-go="${selected.id}/${DOCS[reading - 1].id}">‹ ${DOCS[reading - 1].short}</button>` : '<span></span>'}
       ${reading < count - 1 ? `<button type="button" class="chip" data-go="${selected.id}/${DOCS[reading + 1].id}">${DOCS[reading + 1].short} ›</button>` : ''}

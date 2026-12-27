@@ -40,3 +40,8 @@ test('настройки согласия в верхней панели, без
  assert.match(analytics,/const footer = mapToolbar \|\|/)
  assert.match(analytics,/mapToolbar \? 'Приватность' : 'Настройки аналитики'/)
 })
+
+test('двухлистный реестр доступен на полных демонстрациях и детском саду',()=>{
+ assert.match(js,/const docPageCount/)
+ for(const id of ['p1','p2','p8','primer'])assert(fs.statSync(path.join(root,'assets','karta',id,'pages','registry-2.jpg')).size>0)
+})
