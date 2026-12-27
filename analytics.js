@@ -64,11 +64,13 @@
     document.body.appendChild(bar)
   }
   if (chosen !== 'yes' && chosen !== 'no') renderChoice()
-  const footer = document.querySelector('.foot .container') || document.querySelector('main')
+  const mapToolbar = document.querySelector('.map-toolbar')
+  const footer = mapToolbar || document.querySelector('.foot .container') || document.querySelector('main')
   if (footer) {
     const settings = document.createElement('button')
     settings.className='btn btn-link analytics-settings'
-    settings.type='button';settings.textContent='Настройки аналитики'
+    settings.type='button';settings.textContent=mapToolbar ? 'Приватность' : 'Настройки аналитики'
+    settings.setAttribute('aria-label','Настройки аналитики')
     settings.addEventListener('click',()=>{if(!document.querySelector('.analytics-choice'))renderChoice()})
     footer.appendChild(settings)
   }

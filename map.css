@@ -307,3 +307,12 @@
 @media (max-width: 860px) {
  .map-explorer .pin-name { display: none; }
 }
+
+/* Meaningful object glyph instead of a number; color identifies document status. */
+.map-explorer .pin-building { width: 1.125rem; height: 1.125rem; color: var(--state); flex: none; }
+.map-explorer .is-far .pin-building { width: .875rem; height: .875rem; }
+/* Consent remains available without taking a separate row from the map. */
+.map-toolbar .analytics-settings { font-size: var(--fs-12); font-weight: 400; color: var(--muted); white-space: nowrap; min-height: var(--tap); padding: var(--s-4) 0; }
+@media (max-width: 860px) {
+ .map-toolbar .analytics-settings { min-height: 0; }
+}

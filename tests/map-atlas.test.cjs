@@ -30,7 +30,13 @@ test('архитектурные карточки используют восе�
 })
 
 test('на карте маркеры без чисел, количество документов остаётся в карточке',()=>{
- assert.match(js,/<span class="pin-ring"><b aria-hidden="true"><\/b><\/span>/)
+ assert.match(js,/<span class="pin-ring"><b aria-hidden="true"><svg class="pin-building"/)
  assert.doesNotMatch(js,/properties\.count/)
  assert.match(js,/Документы: '\+count\+' из '/)
+})
+
+test('настройки согласия в верхней панели, без выделенной полосы карты',()=>{
+ const analytics=fs.readFileSync(path.join(root,'analytics.js'),'utf8')
+ assert.match(analytics,/const footer = mapToolbar \|\|/)
+ assert.match(analytics,/mapToolbar \? 'Приватность' : 'Настройки аналитики'/)
 })

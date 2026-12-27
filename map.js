@@ -112,7 +112,7 @@ function startMap() {
   map.controls.add('zoomControl', { size: 'small', position: { right: 16, top: 16 } })
   wide.addEventListener('change', () => { hidePreview(); map?.container.fitToViewport(); for(const pin of pins.values()) map.geoObjects.remove(pin); pins.clear(); all().forEach(addPin) })
   PinLayout = ymaps.templateLayoutFactory.createClass(
-    '<div role="button" tabindex="0" aria-label="{{ properties.name }}" data-object-id="{{ properties.id }}" class="pin {{ properties.css }}" style="--p: {{ properties.part }}"><span class="pin-ring"><b aria-hidden="true"></b></span><span class="pin-name">{{ properties.name }}</span></div>')
+    '<div role="button" tabindex="0" aria-label="{{ properties.name }}" data-object-id="{{ properties.id }}" class="pin {{ properties.css }}" style="--p: {{ properties.part }}"><span class="pin-ring"><b aria-hidden="true"><svg class="pin-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9h6v12M11 21V3l8 3v15M8 12h.01M8 16h.01M15 8h.01M15 12h.01M15 16h.01"/></svg></b></span><span class="pin-name">{{ properties.name }}</span></div>')
   map.events.add('click', () => hidePreview())
   map.events.add('boundschange', () => { stage.classList.toggle('is-far', map.getZoom() < 8); hidePreview() })
   all().forEach(addPin)
