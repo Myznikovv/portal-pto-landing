@@ -81,7 +81,7 @@ const addressSearch = createAddressSearch({
 $('#address-search').addEventListener('submit', event => { event.preventDefault(); hidePreview(); addressSearch.find(addressInput.value) })
 $('#address-clear').addEventListener('click', () => { addressInput.value = ''; addressSearch.clear(); hidePreview(); show(MOSCOW); addressInput.focus() })
 
-const pinData = object => ({ id: object.id, name: object.place || object.name, count: readyCount(object), part: readyCount(object) / DOCS.length,
+const pinData = object => ({ id: object.id, name: object.place || object.name, part: readyCount(object) / DOCS.length,
   css: `is-${state(object).key}` })
 
 function addPin(object) {
@@ -112,7 +112,7 @@ function startMap() {
   map.controls.add('zoomControl', { size: 'small', position: { right: 16, top: 16 } })
   wide.addEventListener('change', () => { hidePreview(); map?.container.fitToViewport(); for(const pin of pins.values()) map.geoObjects.remove(pin); pins.clear(); all().forEach(addPin) })
   PinLayout = ymaps.templateLayoutFactory.createClass(
-    '<div role="button" tabindex="0" aria-label="{{ properties.name }}" data-object-id="{{ properties.id }}" class="pin {{ properties.css }}" style="--p: {{ properties.part }}"><span class="pin-ring"><b>{{ properties.count }}<small>/10</small></b></span><span class="pin-name">{{ properties.name }}</span></div>')
+    '<div role="button" tabindex="0" aria-label="{{ properties.name }}" data-object-id="{{ properties.id }}" class="pin {{ properties.css }}" style="--p: {{ properties.part }}"><span class="pin-ring"><b aria-hidden="true"></b></span><span class="pin-name">{{ properties.name }}</span></div>')
   map.events.add('click', () => hidePreview())
   map.events.add('boundschange', () => { stage.classList.toggle('is-far', map.getZoom() < 8); hidePreview() })
   all().forEach(addPin)

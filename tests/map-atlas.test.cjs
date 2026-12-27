@@ -28,3 +28,9 @@ test('архитектурные карточки используют восе�
  assert.match(js,/function objectPhoto/);assert.doesNotMatch(js,/function buildingArt/)
  for(let i=1;i<=8;i++) assert(fs.statSync(path.join(root,'assets','karta','photos','p'+i+'.webp')).size>1000)
 })
+
+test('на карте маркеры без чисел, количество документов остаётся в карточке',()=>{
+ assert.match(js,/<span class="pin-ring"><b aria-hidden="true"><\/b><\/span>/)
+ assert.doesNotMatch(js,/properties\.count/)
+ assert.match(js,/Документы: '\+count\+' из '/)
+})
