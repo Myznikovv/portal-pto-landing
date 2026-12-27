@@ -252,3 +252,19 @@ main { overflow-x: clip; }
 .case-number { display: block; font: 700 var(--fs-h2)/1.2 var(--font-display); color: var(--link); margin-block: var(--s-16); }
 .case-grid h4 { margin: 0 0 var(--s-8); color: var(--ink); font-size: var(--fs-18); }
 .case-note { font-size: var(--fs-14); color: var(--muted); margin: var(--s-16) 0; }
+
+/* Сдача объекта: понятный первый контакт и три выгоды. */
+.hero-contact { display: grid; gap: var(--s-8); }
+.hero-reassurance { margin: 0; color: var(--muted); font-size: var(--fs-14); line-height: var(--lh-body); }
+.sales-benefits { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-16); padding: 0; margin: var(--s-32) 0; }
+.sales-benefits li { border: var(--bw) solid var(--line); border-radius: var(--r-lg); background: var(--card); padding: var(--s-24); display: grid; align-content: start; gap: var(--s-12); }
+.sales-index { color: var(--link); font-size: var(--fs-12); font-weight: 600; }
+.sales-benefits h3 { margin: 0; color: var(--ink); font-size: var(--fs-24); }
+.sales-benefits p { margin: 0; color: var(--text); line-height: var(--lh-body); }
+@media (max-width: 640px) {
+  .sales-benefits { grid-template-columns: 1fr; gap: var(--s-8); margin: var(--s-24) 0; }
+  .sales-benefits li { padding: var(--s-16); gap: var(--s-8); }
+  .sales-benefits h3 { font-size: var(--fs-18); }
+}
+
+#cases-h { scroll-margin-top: calc(var(--header) + var(--s-24)); }

@@ -880,7 +880,7 @@
   /* первый экран: иллюстрация в карточке, метка «192 АОСР» */
   .hero-shot.xr { padding: var(--s-16); background: var(--card); border-radius: var(--r-xl);
     box-shadow: 0 var(--s-8) var(--s-24) calc(var(--s-8) * -1) color-mix(in srgb, var(--ink) 22%, transparent), 0 0 0 var(--bw) var(--line-soft); }
-  .xr-art::after { content: '192 АОСР · 1 PDF'; position: absolute; left: 0; top: 0; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); background: var(--link); color: var(--on-dark); font: 700 var(--fs-12)/1.4 var(--font-mono); }
+  .xr-art::after { content: 'ПРИМЕР КОМПЛЕКТА'; position: absolute; left: 0; top: 0; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); background: var(--link); color: var(--on-dark); font: 700 var(--fs-12)/1.4 var(--font-mono); }
   .xr-mobile { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-4); font-size: var(--fs-12); }
 
   /* лист 7: маршрут карточками со стрелками */
