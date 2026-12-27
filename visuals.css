@@ -1028,3 +1028,22 @@
   .mz-list li:nth-child(even) .mz-big img { right: auto; left: var(--s-8); }
 }
 @media (max-width: 640px) { .mz-head .ma-count span { white-space: nowrap; } .mz-head .ma-count { padding: var(--s-8) var(--s-12); gap: var(--s-8); } .mz-tag { font-size: var(--fs-12); gap: var(--s-4); } .mz-tag svg { width: var(--s-16); height: var(--s-16); } }
+
+/* Проверяемые примеры из PDF-сборщика вместо имитации реестра. */
+.real-registry.reg-sheet { padding: var(--s-8); }
+.real-registry.reg-sheet::before { display: none; }
+.demo-sheet-link { display: block; }
+.real-registry img, .demo-cad img { display: block; width: 100%; height: auto; border: var(--bw) solid var(--line); }
+.real-registry img { max-height: calc(var(--s-128) * 4); object-fit: contain; background: var(--card); }
+.demo-cad { position: relative; z-index: 1; margin: var(--s-16) 0; padding: var(--s-8); background: var(--card); border: var(--bw) solid var(--line); border-radius: var(--r-sm); }
+.demo-sheet-caption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-8); padding: var(--s-8); font-size: var(--fs-12); color: var(--muted); }
+.demo-sheet-caption a { color: var(--link); font-weight: 600; }
+.reg-paper > .btn { position: relative; z-index: 2; width: 100%; white-space: normal; }
+.demo-disclaimer { position: relative; z-index: 2; margin: var(--s-8) 0 0; font-size: var(--fs-12); color: var(--muted); }
+
+.registry:has(.real-registry) { align-items: start; }
+@media (max-width: 640px) {
+  .registry:has(.real-registry) { display: grid; }
+  .registry:has(.real-registry) .reg-paper { padding: 0; min-width: 0; }
+  .registry:has(.real-registry) .reg-paper::before, .registry:has(.real-registry) .reg-paper::after { display: none; }
+}

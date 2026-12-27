@@ -1,0 +1,22 @@
+# Портал ПТО
+
+> Подготовка исполнительной документации и сопровождение ПТО для строительных подрядчиков и дилеров. Структура и смета согласовываются по исходным данным; решение о приёмке и подписи принимают уполномоченные участники.
+
+## Основное
+- [Главная](https://myznikovv.github.io/portal-pto-landing/)
+- [Материалы](https://myznikovv.github.io/portal-pto-landing/materialy/)
+- [Исполнительная документация после завершения работ](https://myznikovv.github.io/portal-pto-landing/ispolnitelnaya-posle-rabot/)
+- [Заказчик не принимает АОСР: что делать](https://myznikovv.github.io/portal-pto-landing/zakazchik-ne-prinimaet-aosr/)
+- [Заказать исполнительные схемы по рабочим чертежам](https://myznikovv.github.io/portal-pto-landing/zakazat-ispolnitelnye-shemy/)
+- [Стоимость оформления исполнительной документации](https://myznikovv.github.io/portal-pto-landing/stoimost-ispolnitelnoy-dokumentacii/)
+- [Как оформить АОСР](https://myznikovv.github.io/portal-pto-landing/akt-skrytyh-rabot-aosr/)
+- [ИД по электромонтажу](https://myznikovv.github.io/portal-pto-landing/ispolnitelnaya-dokumentaciya-elektromontazh/)
+- [ПТО на аутсорсе](https://myznikovv.github.io/portal-pto-landing/pto-na-autsorse/)
+- [Реестр исполнительной документации](https://myznikovv.github.io/portal-pto-landing/reestr-ispolnitelnoy-dokumentacii/)
+
+## Образцы
+- [Демонстрационный комплект ИД](https://myznikovv.github.io/portal-pto-landing/assets/karta/p1/komplekt.pdf) — синтетические реквизиты и данные, не для подписания.
+- [Демонстрационная исполнительная схема](https://myznikovv.github.io/portal-pto-landing/assets/karta/p1/scheme.pdf) — пример формата, не результат фактического монтажа.
+
+## Контакты
+ООО «БИЗНЕСТЕХНОЛОГИИ»; Москва. Форма заявки: https://myznikovv.github.io/portal-pto-landing/#s9

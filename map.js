@@ -43,9 +43,9 @@ const state = object => object.ready === 'all' ? { key: 'ready', word: 'Комп
 // Листы и PDF лежат в assets/karta/. У своих меток — общий комплект «Пример».
 const folder = object => OBJECTS.includes(object) ? object.id : 'primer'
 const docPageCount = (object, doc) => doc.id === 'registry' && ['p1','p2','p8','primer'].includes(folder(object)) ? 2 : doc.pages
-const pdf = (object, doc) => `../assets/karta/${folder(object)}/${doc?.id ?? 'komplekt'}.pdf${!doc || doc.id==='registry' ? '?v=portal-2' : ''}`
-const sheet = (object, doc) => `../assets/karta/${folder(object)}/${doc.id}.html${doc.id==='registry' ? '?v=portal-2' : ''}`
-const image = (object, doc, number) => `../assets/karta/${folder(object)}/pages/${doc.id}${number ? '-' + number : ''}.jpg${doc.id==='registry' ? '?v=portal-2' : ''}`
+const pdf = (object, doc) => `../assets/karta/${folder(object)}/${doc?.id ?? 'komplekt'}.pdf${!doc || ['registry','scheme'].includes(doc.id) ? '?v=portal-3' : ''}`
+const sheet = (object, doc) => `../assets/karta/${folder(object)}/${doc.id}.html${['registry','scheme'].includes(doc.id) ? '?v=portal-3' : ''}`
+const image = (object, doc, number) => `../assets/karta/${folder(object)}/pages/${doc.id}${number ? '-' + number : ''}.jpg${['registry','scheme'].includes(doc.id) ? '?v=portal-3' : ''}`
 const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many
 const leaves = n => `${n} ${plural(n, 'лист', 'листа', 'листов')}`
 const saveAs = (object, doc) => esc(`${object.name}. ${doc ? doc.name.replace(/\.$/, '') : 'Комплект документов'}.pdf`)

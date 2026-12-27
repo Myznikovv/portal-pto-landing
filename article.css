@@ -34,3 +34,9 @@
 .site-photo figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-8) var(--s-16); padding: var(--s-8) var(--s-4) 0; color: var(--muted); font-size: var(--fs-14); }
 .site-photo figcaption .mono { font-size: var(--fs-12); text-transform: uppercase; letter-spacing: 0.08em; }
 .article .side-contact { margin: var(--s-16) 0 0; }
+
+.seo-answer { margin: var(--s-24) 0; }
+.seo-answer p { margin: var(--s-8) 0 0; }
+.article-byline { color: var(--muted); font-size: var(--fs-14); margin-top: var(--s-32) !important; }
+.demo-scheme-figure img { aspect-ratio: auto; object-fit: contain; }
+.article .btn { white-space: normal; }

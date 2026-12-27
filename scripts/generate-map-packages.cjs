@@ -22,7 +22,7 @@ const settings={name:'Демонстрационный комплект',section
 const entry=(id,title,kind,key=null,number='',org=metadata.executor)=>({id,title,actKey:key,kind,count:1,number,date:'',organization:org});
 const add=async(id2,title,kind,n,key=null,number='',org)=>{body.push({entry:entry(id2,title,kind,key,number,org),buffer:await docfile(id,n)})};
 if(full){await add('input','Журнал входного контроля','OTHER','input');await add('journal','Общий журнал работ','OTHER','journal');
-const rows=[{kind:'group',title:'Электромонтажные работы. Демонстрационные объёмы'},...names.map((title,k)=>({kind:'work',title,code:'ДЕМО-'+(k+1),unit:k===2?'шт.':'м',rd:['24','120','18'][k],previous:'0',project:['24','120','18'][k],fact:['24','120','18'][k],accepted:['24','120','18'][k]}))];
+const rows=[{kind:'group',title:'Электромонтажные работы. Демонстрационные объёмы'},...names.map((title,k)=>({kind:'work',title,code:'ДЕМО-'+(k+1),unit:k===2?'шт.':'м',rd:['24','120','12'][k],previous:'0',project:['24','120','12'][k],fact:['24','120','12'][k],accepted:['24','120','12'][k]}))];
 body.push({entry:entry('statement','Ведомость подсчёта выполненных работ (демонстрационный пример)','STATEMENT'),buffer:await render(statementHtml(settings,rows))});}
 for(let k=0;k<acts;k++){
 const key='act-'+(k+1);const act={key,number:String(k+1),date:['2026-03-06','2026-03-18','2026-03-25'][k],sectionTitle:'ЭОМ',materials:mats[k]};
