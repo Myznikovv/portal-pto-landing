@@ -5,11 +5,11 @@ const path=require('node:path')
 const root=path.join(__dirname,'..')
 const html=fs.readFileSync(path.join(root,'karta/index.html'),'utf8')
 const js=fs.readFileSync(path.join(root,'map.js'),'utf8')
-test('карта и выбранный объект находятся в общей витрине; данные отмечены как демонстрационные',()=>{
- assert.match(html,/class="atlas-grid"/);assert.match(html,/id="spotlight"/);assert.match(html,/Демонстрационные данные/)
+test('карта без постоянно открытой карточки и общего счётчика; данные отмечены как демонстрационные',()=>{
+ assert.match(html,/class="map-toolbar"/);assert.match(html,/id="spotlight"[^>]*hidden/);assert.match(html,/Демонстрационные данные/);assert.doesNotMatch(html,/id="total"|atlas-catalogue-title/)
 })
-test('клики по маркерам выбирают объект, а открытие комплекта остаётся отдельным действием',()=>{
- assert.match(js,/pin\.events\.add\('click', \(\) => selectObject\(object\.id\)\)/);assert.match(js,/data-open-featured/);assert.match(js,/go\(featured\.id\)/)
+test('при наведении появляется карточка, при нажатии остаётся открытой, комплект открывается отдельно',()=>{
+ assert.match(js,/pin\.events\.add\('mouseenter'/);assert.match(js,/pin\.events\.add\('mouseleave'/);assert.match(js,/pin\.events\.add\('click', event => \{ event\.stopPropagation\(\); selectObject\(object\.id\) \}\)/);assert.match(js,/data-open-featured/);assert.match(js,/go\(featured\.id\)/);assert.match(js,/function hidePreview/)
 })
 test('все доступные образцы имеют PDF, HTML и страницы',()=>{
  const objects=[...js.matchAll(/id: '(p\d+)'[^\n]*?ready: ('all'|\d+)/g)]

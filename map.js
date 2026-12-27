@@ -53,8 +53,11 @@ const saveAs = (object, doc) => esc(`${object.name}. ${doc ? doc.name.replace(/\
 const panel = $('#panel'), desk = $('#desk'), side = $('#desk-side'), main = $('#desk-main'), stage = $('#map')
 const wide = matchMedia('(min-width: 861px)')
 let map = null, PinLayout = null
-let featured = OBJECTS[0]
-let selected = null, placing = false, draft = null, filter = 'all', reading = -1, zoom = 1, shown = ''
+let featured = null
+let previewLocked = false, closeTimer = null
+const preview = $('#spotlight'), previewStage = stage.parentElement
+const hoverDevice = matchMedia('(hover: hover) and (pointer: fine)')
+let selected = null, reading = -1, zoom = 1, shown = ''
 const pins = new Map()
 let addressPin = null
 let mapAvailable = false
@@ -69,29 +72,31 @@ const addressSearch = createAddressSearch({
     addressPin = new ymaps.Placemark(at, {hintContent: esc(title)}, {preset:'islands#blueDotIcon', zIndex: 3000})
     map.geoObjects.add(addressPin)
     map.setCenter(at, 16, {duration: 500, useMapMargin: true})
-    document.querySelectorAll('.map-views .chip').forEach(chip => chip.setAttribute('aria-pressed', 'false'))
+    hidePreview()
   },
   remove() { if (addressPin) { map?.geoObjects.remove(addressPin); addressPin = null } },
   status(message) { addressStatus.textContent = message },
   busy(value) { addressButton.disabled = value; addressButton.textContent = value ? 'Поиск…' : 'Найти' }
 })
-$('#address-search').addEventListener('submit', event => { event.preventDefault(); addressSearch.find(addressInput.value) })
-$('#address-clear').addEventListener('click', () => { addressInput.value = ''; addressSearch.clear(); addressInput.focus() })
+$('#address-search').addEventListener('submit', event => { event.preventDefault(); hidePreview(); addressSearch.find(addressInput.value) })
+$('#address-clear').addEventListener('click', () => { addressInput.value = ''; addressSearch.clear(); hidePreview(); show(MOSCOW); addressInput.focus() })
 
-const pinData = object => ({ name: object.place || object.name, count: readyCount(object), part: readyCount(object) / DOCS.length,
-  css: `is-${state(object).key}${object.id === featured?.id ? ' is-selected' : ''}` })
+const pinData = object => ({ id: object.id, name: object.place || object.name, count: readyCount(object), part: readyCount(object) / DOCS.length,
+  css: `is-${state(object).key}` })
 
 function addPin(object) {
   if (!map) return
   const labelWidth = Math.min(196, Math.max(64, Math.ceil((object.place || object.name).length * 8 + 36)))
-  const pin = new ymaps.Placemark(object.at, pinData(object), { iconLayout: PinLayout, iconShape: { type: 'Rectangle', coordinates: [[-23,-23],[labelWidth,23]] } })
-  pin.events.add('click', () => selectObject(object.id))
+  const iconShape = wide.matches ? { type: 'Rectangle', coordinates: [[-23,-23],[labelWidth,23]] } : { type: 'Circle', coordinates: [0,0], radius: 22 }
+  const pin = new ymaps.Placemark(object.at, pinData(object), { iconLayout: PinLayout, iconShape })
+  pin.events.add('mouseenter', () => { if (hoverDevice.matches && !previewLocked) openPreview(object, false) })
+  pin.events.add('mouseleave', () => { if (hoverDevice.matches && featured?.id === object.id) scheduleHide() })
+  pin.events.add('click', event => { event.stopPropagation(); selectObject(object.id) })
   map.geoObjects.add(pin)
   pins.set(object.id, pin)
 }
 // Центр рамки карты не перекрывается панелью.
 function show([center, zoom]) { map?.setCenter(center, zoom, { duration: 500, useMapMargin: true }) }
-function setPlacing(value) { placing = value; stage.classList.toggle('is-placing', value); map?.cursors.push(value ? 'crosshair' : 'grab') }
 
 const loadYandex = () => new Promise((resolve, reject) => {
   if (window.ymaps) return ymaps.ready(resolve)
@@ -104,71 +109,78 @@ const loadYandex = () => new Promise((resolve, reject) => {
 })
 function startMap() {
   map = new ymaps.Map('map', { center: MOSCOW[0], zoom: MOSCOW[1], controls: [] }, { yandexMapDisablePoiInteractivity: true })
-  map.controls.add('zoomControl', { size: 'small', position: { right: 16, top: 72 } })
-  wide.addEventListener('change', () => map?.container.fitToViewport())
+  map.controls.add('zoomControl', { size: 'small', position: { right: 16, top: 16 } })
+  wide.addEventListener('change', () => { hidePreview(); map?.container.fitToViewport(); for(const pin of pins.values()) map.geoObjects.remove(pin); pins.clear(); all().forEach(addPin) })
   PinLayout = ymaps.templateLayoutFactory.createClass(
-    '<div class="pin {{ properties.css }}" style="--p: {{ properties.part }}"><span class="pin-ring"><b>{{ properties.count }}<small>/10</small></b></span><span class="pin-name">{{ properties.name }}</span></div>')
-  map.events.add('click', event => { if (!placing) return; draft = event.get('coords'); setPlacing(false); render() })
-  map.events.add('boundschange', () => stage.classList.toggle('is-far', map.getZoom() < 8))
+    '<div role="button" tabindex="0" aria-label="{{ properties.name }}" data-object-id="{{ properties.id }}" class="pin {{ properties.css }}" style="--p: {{ properties.part }}"><span class="pin-ring"><b>{{ properties.count }}<small>/10</small></b></span><span class="pin-name">{{ properties.name }}</span></div>')
+  map.events.add('click', () => hidePreview())
+  map.events.add('boundschange', () => { stage.classList.toggle('is-far', map.getZoom() < 8); hidePreview() })
   all().forEach(addPin)
   show(MOSCOW)
   mapAvailable = true
-  render()
+  panel.hidden = true
 }
-const noMap = () => { stage.innerHTML = '<p class="map-off">Карта не загрузилась. Объекты и документы доступны в панели.</p>' }
+const noMap = () => { stage.innerHTML = ''; panel.hidden = false; renderFallback() }
 
 // ── Панель ──
 const sheets = (object, big = '') => `<span class="sheets ${big}">${DOCS.map((doc, index) => `<i class="${index < readyCount(object) ? 'on' : ''}" style="--n:${index}"></i>`).join('')}</span>`
-const FILTERS = [['all', 'Все'], ['ready', 'Готовы'], ['progress', 'Собираются'], ['none', 'Не начаты']]
-const matches = object => filter === 'all' || state(object).key === filter
-
 // Фотографии демонстрационные: иллюстрируют тип объекта, не реальные объекты заказчиков.
 function objectPhoto(object, eager = false) {
   const id = /^p[1-8]$/.test(object.id) ? object.id : 'p8'
   return '<img class="object-photo" src="../assets/karta/photos/'+id+'.webp" alt="" '+(eager?'fetchpriority="high"':'loading="lazy"')+' decoding="async" width="640" height="426">'
 }
 const titleFor = object => object.place || object.name
-function renderFeatured() {
-  const object = featured || all()[0]
-  if (!object) { $('#spotlight').innerHTML = '<p>Нет объектов</p>'; return }
-  const count = readyCount(object), status = state(object)
-  $('#spotlight').className = 'atlas-spotlight is-' + status.key
-  $('#spotlight').innerHTML = '<div class="spotlight-visual">'+objectPhoto(object,true)+'<span class="atlas-schematic">Фото-пример · '+esc(object.name)+'</span></div>'+
-    '<div class="spotlight-content"><div class="spotlight-row"><span class="spotlight-kicker">ВЫБРАННЫЙ ОБЪЕКТ</span><span class="object-status"><i></i>'+status.word+'</span></div>'+
-    '<h2>'+esc(titleFor(object))+'</h2><p class="spotlight-description">Электромонтажные работы · комплект ИД</p>'+
-    '<div class="spotlight-progress"><strong>'+count+' <small>/ '+DOCS.length+'</small></strong><span>документов собрано</span></div>'+sheets(object,'spotlight-sheets')+
-    '<button type="button" class="btn btn-cta wide" data-open-featured>Посмотреть комплект <span aria-hidden="true">→</span></button></div>'
+function cancelHide() { clearTimeout(closeTimer); closeTimer = null }
+function hidePreview() {
+  cancelHide()
+  if (!featured && preview.hidden) return
+  featured = null
+  previewLocked = false
+  preview.hidden = true
 }
-function selectObject(id, scroll = false) {
-  addressSearch.clear()
+function scheduleHide() {
+  cancelHide()
+  if (!previewLocked) closeTimer = setTimeout(hidePreview, 240)
+}
+function positionPreview(object) {
+  if (!wide.matches) return
+  const pin = [...stage.querySelectorAll('[data-object-id]')].find(e => e.dataset.objectId === object.id)
+  if (!pin) return hidePreview()
+  const r = pin.getBoundingClientRect(), b = previewStage.getBoundingClientRect()
+  const w = preview.offsetWidth, h = preview.offsetHeight, pad = 8
+  let x = r.right - b.left + 4
+  if (x + w > b.width - pad) x = r.left - b.left - w - 4
+  x = Math.max(pad, Math.min(x, b.width - w - pad))
+  const y = Math.max(pad, Math.min(r.top - b.top - h/3, b.height - h - pad))
+  preview.style.left = x + 'px'
+  preview.style.top = y + 'px'
+}
+function openPreview(object, locked) {
+  cancelHide()
+  if (featured?.id === object.id && !preview.hidden) {
+    previewLocked = previewLocked || locked
+    return
+  }
+  featured = object
+  previewLocked = locked
+  const count = readyCount(object), status = state(object)
+  preview.className = 'map-preview atlas-spotlight is-' + status.key
+  preview.innerHTML = '<div class="spotlight-visual">'+objectPhoto(object,true)+'<span class="atlas-schematic">Фото-пример</span></div>'+
+    '<button class="preview-close" type="button" data-close-preview aria-label="Закрыть карточку">×</button>'+
+    '<div class="spotlight-content"><span class="object-status"><i></i>'+status.word+'</span>'+
+    '<h2>'+esc(titleFor(object))+'</h2><p class="spotlight-description">Документы: '+count+' из '+DOCS.length+'</p>'+
+    '<button type="button" class="btn btn-cta wide" data-open-featured>Посмотреть комплект <span aria-hidden="true">→</span></button></div>'
+  preview.hidden = false
+  positionPreview(object)
+}
+function selectObject(id) {
   const object = all().find(item => item.id === id)
   if (!object) return
-  featured = object
-  render()
-  if (scroll || !wide.matches) $('#spotlight').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+  addressSearch.clear()
+  openPreview(object, true)
 }
-function render() {
-  const objects = all(), total = objects.length * DOCS.length, done = objects.reduce((sum, object) => sum + readyCount(object), 0)
-  const filtered = objects.filter(matches)
-  if (!objects.includes(featured) || (filtered.length && !filtered.includes(featured))) featured = filtered[0] || objects[0]
-  $('#total').innerHTML = '<div class="atlas-metric"><b>'+objects.length+'</b><span>объектов на карте</span></div>'+
-    '<div class="atlas-metric"><b>'+done+' <small>/ '+total+'</small></b><span>документов собрано</span></div>'+
-    '<div class="atlas-metric"><b>'+objects.filter(o=>state(o).key==='ready').length+'</b><span>комплекта готовы</span></div>'
-  renderFeatured()
-  pins.forEach((pin,id)=>{const object=objects.find(o=>o.id===id);if(object){pin.properties.set(pinData(object));pin.options.set('visible', matches(object))}})
-  if (draft) {
-    panel.innerHTML = `<form class="form" id="add"><h2>Новый объект</h2>
-      <label>Название<input name="name" required maxlength="60" autocomplete="off"></label>
-      <label>Что это за объект<input name="place" maxlength="80" autocomplete="off"></label>
-      <label>Комплект<select name="ready"><option value="all">Готов</option><option value="5">Собирается</option><option value="0">Не начат</option></select></label>
-      <button class="btn btn-cta">Сохранить объект</button><button type="button" class="btn btn-ghost" data-cancel>Отмена</button></form>`
-    return panel.querySelector('input').focus()
-  }
-  panel.innerHTML = `<div class="filters" role="group" aria-label="Статус комплекта">${FILTERS.map(([key, word]) =>
-    `<button type="button" class="chip" data-filter="${key}" aria-pressed="${filter === key}">${word} <b>${key === 'all' ? objects.length : objects.filter(object => state(object).key === key).length}</b></button>`).join('')}</div>
-    <ul class="items atlas-items">${filtered.map(object => `<li class="is-${state(object).key}"><button type="button" class="atlas-item ${object === featured ? 'is-featured' : ''}" data-open="${esc(object.id)}" aria-pressed="${object === featured}">
-      <span class="atlas-thumb">${objectPhoto(object)}</span><span class="atlas-item-info"><small>${esc(object.name)} · ${state(object).word}</small><strong>${esc(titleFor(object))}</strong><span class="atlas-item-count">${readyCount(object)} из ${DOCS.length} документов</span>${sheets(object)}<span class="atlas-item-action">Выбрать объект →</span></span></button></li>`).join('')}</ul>
-    ${map ? `<button type="button" class="btn btn-ghost wide" ${placing ? 'data-cancel>Щёлкните по карте или отмените' : 'data-place>Поставить объект на карту'}</button>` : ''}`
+function renderFallback() {
+  panel.innerHTML = '<p>Карта недоступна. Откройте комплект из списка.</p><ul class="items">'+all().map(object=>'<li><button class="btn btn-ghost wide" type="button" data-open="'+esc(object.id)+'">'+esc(titleFor(object))+' · '+readyCount(object)+' из '+DOCS.length+'</button></li>').join('')+'</ul>'
 }
 
 // ── Комплект объекта: стол с листами и чтение. Адрес #объект и #объект/документ, чтобы работала кнопка «Назад» ──
@@ -180,10 +192,8 @@ function route() {
   const [id, docId] = location.hash.slice(1).split('/')
   const object = all().find(item => item.id === id) ?? null
   selected = object
-  if (object) featured = object
-  draft = null
-  setPlacing(false)
-  render()
+  hidePreview()
+  if (!mapAvailable && !panel.hidden) renderFallback()
   if (!object) { shown = ''; if (desk.open) desk.close(); return }
   const index = DOCS.findIndex(doc => doc.id === docId)
   reading = index >= 0 && index < readyCount(object) ? index : -1
@@ -243,32 +253,30 @@ function renderReader() {
       ${reading < count - 1 ? `<button type="button" class="chip" data-go="${selected.id}/${DOCS[reading + 1].id}">${DOCS[reading + 1].short} ›</button>` : ''}
     </div>`
 }
-function view(button, place) {
-  addressSearch.clear()
-  filter = 'all'
-  render()
-  show(place)
-  document.querySelectorAll('.map-views .chip').forEach(chip => chip.setAttribute('aria-pressed', chip === button))
-}
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify(own)) } catch { /* без хранилища метка живёт до перезагрузки */ } }
-
-$('#spotlight').addEventListener('click', event => { if (event.target.closest('[data-open-featured]') && featured) go(featured.id) })
-panel.addEventListener('click', event => {
-  const button = event.target.closest('button')
-  if (!button) return
-  const data = button.dataset
-  if (data.open) selectObject(data.open, true)
-  else if (data.filter) { filter = data.filter; render() }
-  else if ('cancel' in data) { draft = null; setPlacing(false); render() }
-  else if ('place' in data) { setPlacing(true); render(); if (!wide.matches) stage.scrollIntoView() }
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(own)) } catch { /* локальное хранение недоступно */ } }
+preview.addEventListener('pointerenter', cancelHide)
+preview.addEventListener('pointerleave', scheduleHide)
+preview.addEventListener('focusin', cancelHide)
+preview.addEventListener('focusout', e => { if (!preview.contains(e.relatedTarget)) scheduleHide() })
+preview.addEventListener('click', event => {
+  if (event.target.closest('[data-close-preview]')) { hidePreview(); return }
+  if (event.target.closest('[data-open-featured]') && featured) go(featured.id)
 })
-panel.addEventListener('submit', event => {
-  event.preventDefault()
-  const form = new FormData(event.target), name = String(form.get('name')).trim()
-  if (!name) return
-  const ready = form.get('ready')
-  const object = { id: 'own' + Date.now(), name, place: String(form.get('place')).trim(), at: draft, ready: ready === 'all' ? 'all' : Number(ready) }
-  own.push(object); save(); addPin(object); filter='all'; selectObject(object.id, true)
+stage.addEventListener('focusin', event => {
+  const id = event.target.closest('[data-object-id]')?.dataset.objectId
+  const object = all().find(item=>item.id===id)
+  if (object) openPreview(object, true)
+})
+stage.addEventListener('keydown', event => {
+  const id = event.target.closest('[data-object-id]')?.dataset.objectId
+  if (id && ['Enter',' '].includes(event.key)) {
+    event.preventDefault(); selectObject(id); preview.querySelector('[data-open-featured]')?.focus()
+  }
+})
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && !desk.open) hidePreview() })
+panel.addEventListener('click', event => {
+  const id = event.target.closest('[data-open]')?.dataset.open
+  if (id) go(id)
 })
 desk.addEventListener('click', event => {
   const button = event.target.closest('button')
@@ -294,7 +302,5 @@ desk.addEventListener('keydown', event => {
   if (next >= 0 && next < readyCount(selected)) go(`${selected.id}/${DOCS[next].id}`)
 })
 addEventListener('popstate', route)
-$('#moscow').addEventListener('click', event => view(event.currentTarget, MOSCOW))
-$('#russia').addEventListener('click', event => view(event.currentTarget, RUSSIA))
 route()
 loadYandex().then(startMap).catch(noMap)
