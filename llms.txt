@@ -20,3 +20,5 @@
 
 ## Контакты
 ООО «БИЗНЕСТЕХНОЛОГИИ»; Москва. Форма заявки: https://myznikovv.github.io/portal-pto-landing/#s9
+
+- [Услуги ПТО для строительных компаний](https://myznikovv.github.io/portal-pto-landing/uslugi-pto/)
